@@ -146,6 +146,7 @@ def main(site, raw):
         return None
 
     def years(s):
+        s = re.sub(r'\[\[(?:[^\]|]*\|)?([^\]]*)\]\]', r'\1', s)  # [[1968 AFL season|1968]] -> 1968
         s = re.sub(r'\{\{\s*(?:nfly|NFL Year|nfl year|AFL Year|afly|AAFC Year)\s*\|\s*(\d{4})\s*\|\s*(\d{4})[^}]*\}\}', r'\1–\2', s, flags=re.I)
         s = re.sub(r'\{\{\s*(?:nfly|NFL Year|nfl year|AFL Year|afly|AAFC Year|NFL season)\s*\|\s*(\d{4})[^}]*\}\}', r'\1', s, flags=re.I)
         s = s.replace('—', '–').replace('-', '–').replace('&ndash;', '–').replace('−', '–')
