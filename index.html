@@ -110,13 +110,13 @@ footer{color:var(--mute);font-size:13px}
 @media(max-width:760px){.pick,.teams,.grid2{grid-template-columns:minmax(0,1fr)}.vs{padding:0;text-align:center}.tm.b{grid-template-columns:minmax(0,1fr) auto;text-align:left}.tm.b .sc{order:0}.facts,.facts.six{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.efig{height:320px}}
 </style>
 <script>/* bump DATA_V whenever a .json data file changes, so browsers fetch the new copy */
-const DATA_V='20261209f';</script>
+const DATA_V='20261209g';</script>
 </head>
 <body>
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1 id="h1">Any team, any season, one field</h1>
 <p class="lede" id="lede">Pick two NFL team-seasons from 1920 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1920, AFL and AAFC included.</p>
-<nav class="tabs" aria-label="Views"><a href="#sim">Head to head</a><a href="#elo">Elo by team</a><a href="#team">Team history</a><a href="#season">Season</a><a href="#coach">Coaches</a><a href="#tree">Coaching tree</a><a href="#draft">Draft</a><a href="#stadiums">Stadiums</a><a href="#playoffs">Playoffs &amp; Super Bowl</a><a href="#upsets">Upsets</a></nav>
+<nav class="tabs" aria-label="Views"><a href="#sim">Head to head</a><a href="#elo">Elo by team</a><a href="#team">Team history</a><a href="#season">Season</a><a href="#coach">Coaches</a><a href="#tree">Coaching tree</a><a href="#draft">Draft</a><a href="#stadiums">Stadiums</a><a href="#rivalries">Rivalries</a><a href="#playoffs">Playoffs &amp; Super Bowl</a><a href="#upsets">Upsets</a></nav>
 </div></header>
 
 <main class="band" style="padding-top:0" id="vSim"><div class="wrap">
@@ -258,6 +258,26 @@ const DATA_V='20261209f';</script>
 <p class="note">Stadiums are the ones each Wikipedia team-season article names; where a season names more than one, its home games are credited to the first (the main one). Capacity, opening and surface come from each stadium’s Wikipedia article (CC BY-SA); roofs from 1999 from nflverse. Neutral-site games (Super Bowls, international games) are not counted as home games.</p>
 </div></main>
 
+<main class="band" style="padding-top:0" id="vRiv" hidden><div class="wrap">
+<div class="ectl">
+  <div class="grow"><label for="rvA">Team</label><select id="rvA"><option value="">Pick a team</option></select></div>
+  <div class="grow"><label for="rvB">Opponent</label><select id="rvB"><option value="">Every rival</option></select></div>
+  <div><label>Series</label><div class="seg" id="rvKind"><button data-v="fans" aria-pressed="true">Fans’ rivalries</button><button data-v="most" aria-pressed="false">Most played</button><button data-v="close" aria-pressed="false">Closest</button></div></div>
+</div>
+<div id="rvPair" hidden>
+ <div class="card" style="margin-top:20px" id="rvHead"></div>
+ <section class="board" style="margin-top:16px"><div class="facts six" id="rvFacts"></div></section>
+ <div class="card" style="margin-top:20px"><h2>The series, game by game</h2><p class="note" style="margin:0 0 8px" id="rvChartNote"></p><div class="fig" style="min-height:0;aspect-ratio:900/300"><svg id="rvChart" viewBox="0 0 900 300" role="img" aria-label="Series lead over time"></svg><div class="tip" id="rvTip" hidden></div></div></div>
+ <div class="grid2" style="margin-top:20px">
+  <div class="card"><h2>By decade</h2><div class="scroll"><table id="rvDec"></table></div></div>
+  <div class="card"><h2>Upsets and blowouts</h2><p class="note" style="margin:0 0 8px">The biggest upsets by the winner’s pregame Elo chance, and the widest margins each way.</p><div class="scroll"><table id="rvBig"></table></div></div>
+ </div>
+ <div class="card" style="margin-top:20px"><h2>Every meeting</h2><div class="scroll" style="max-height:560px;overflow-y:auto"><table id="rvGames"></table></div></div>
+</div>
+<div class="card" style="margin-top:20px" id="rvListCard"><h2 id="rvListH">The NFL’s rivalries, as the fans see them</h2><p class="note" style="margin:0 0 8px" id="rvListNote"></p><div class="scroll" style="max-height:720px;overflow-y:auto"><table class="click" id="rvList"></table></div></div>
+<p class="note">Rivalry points are from the <a href="https://knowrivalry.com/league/nfl/" target="_blank" rel="noopener">Know Rivalry</a> project’s fan surveys (Tyler & Cobbs; CC BY-SA): fans of each team split 100 points among the teams they see as rivals, so a pair can score up to 200. Records count every game between the two franchises since 1920, playoffs included, from FiveThirtyEight and nflverse; win chances are this site’s pregame Elo odds.</p>
+</div></main>
+
 <main class="band" style="padding-top:0" id="vPO" hidden><div class="wrap">
 <div class="ectl"><div><label>Show</label><div class="seg" id="poSort"><button data-v="year" aria-pressed="true">By season</button><button data-v="elo" aria-pressed="false">Champions ranked by Elo</button></div></div></div>
 <div class="card" style="margin-top:16px"><h2 id="poH">Every champion</h2><p class="note" style="margin:0 0 8px">NFL champions 1920–31 by standings; title games from 1932 (AAFC 1946–49 and AFL 1960–69 apart); one champion, the Super Bowl winner, from 1966. Tap a row for the champion's season.</p><div class="scroll" style="max-height:640px;overflow-y:auto"><table class="click" id="poTbl"></table></div></div>
@@ -276,7 +296,7 @@ const DATA_V='20261209f';</script>
 </div></main>
 
 <footer class="band"><div class="wrap">
-<p>Game results: 1920–2022 from FiveThirtyEight's <a href="https://github.com/fivethirtyeight/data/tree/master/nfl-elo">NFL Elo data</a> (CC BY 4.0), 2023 on from <a href="https://github.com/nflverse/nflverse-data">nflverse</a>'s schedules (CC BY 4.0). Team names by season, head coaches and coaching careers from Wikipedia (CC BY-SA). Draft picks from Wikipedia's yearly draft articles (CC BY-SA). Stadiums from Wikipedia (CC BY-SA). Base map: U.S. Census via us-atlas. Team logos are trademarks of their teams, shown for identification. Elo, points ratings and simulations computed for this page. Not affiliated with the NFL. A companion to the <a href="https://zachzc3.github.io/cfb-cross-era-sim/">Cross-Era College Football Simulator</a>.</p>
+<p>Game results: 1920–2022 from FiveThirtyEight's <a href="https://github.com/fivethirtyeight/data/tree/master/nfl-elo">NFL Elo data</a> (CC BY 4.0), 2023 on from <a href="https://github.com/nflverse/nflverse-data">nflverse</a>'s schedules (CC BY 4.0). Team names by season, head coaches and coaching careers from Wikipedia (CC BY-SA). Draft picks from Wikipedia's yearly draft articles (CC BY-SA). Stadiums from Wikipedia (CC BY-SA). Rivalry points from Know Rivalry (CC BY-SA). Base map: U.S. Census via us-atlas. Team logos are trademarks of their teams, shown for identification. Elo, points ratings and simulations computed for this page. Not affiliated with the NFL. A companion to the <a href="https://zachzc3.github.io/cfb-cross-era-sim/">Cross-Era College Football Simulator</a>.</p>
 </div></footer>
 
 <script>
@@ -316,8 +336,8 @@ function setSeg(id,v){for(const x of $(id).children)x.setAttribute('aria-pressed
 function rangeOptions(a,b,from,to){const ys=[];for(let y=M.firstSeason;y<=M.lastSeason;y++)ys.push(y);for(const s of [a,b])s.innerHTML=ys.map(y=>`<option>${y}</option>`).join('');a.value=from;b.value=to}
 
 /* ---------------- routing ---------------- */
-const VIEWS={sim:'vSim',elo:'vElo',team:'vTeam',season:'vSeason',coach:'vCoach',tree:'vTree',draft:'vDraft',stadiums:'vStad',playoffs:'vPO',upsets:'vUp'};
-const H1={sim:'Any team, any season, one field',elo:'Elo by team, every game since 1920',team:'Team history',season:'One season, game by game',coach:'Head coaches',tree:'The coaching tree',draft:'The draft',stadiums:'Stadiums and home field',playoffs:'Playoffs & Super Bowl',upsets:'Biggest upsets'};
+const VIEWS={sim:'vSim',elo:'vElo',team:'vTeam',season:'vSeason',coach:'vCoach',tree:'vTree',draft:'vDraft',stadiums:'vStad',rivalries:'vRiv',playoffs:'vPO',upsets:'vUp'};
+const H1={sim:'Any team, any season, one field',elo:'Elo by team, every game since 1920',team:'Team history',season:'One season, game by game',coach:'Head coaches',tree:'The coaching tree',draft:'The draft',stadiums:'Stadiums and home field',rivalries:'Rivalries',playoffs:'Playoffs & Super Bowl',upsets:'Biggest upsets'};
 const LEDE={sim:'Pick two NFL team-seasons from 1920 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1920, AFL and AAFC included.',
 elo:'Up to three franchises, game by game, from their first season to the latest one.',
 team:'Every season a franchise has played, under every name it has had.',
@@ -326,6 +346,7 @@ coach:'Every head coach since 1920: his record, his teams’ Elo, his titles, an
 tree:'Who coached under whom: 541 head coaches in one family tree, back to the 1920s.',
 draft:'Every pick since the first draft in 1936, mapped by college, by position, and by who became a Pro Bowler or a Hall of Famer.',
 stadiums:'Every home stadium since 1920 on one map, and how much home field has been worth: by stadium, by team, under a roof or in the open air, and season by season.',
+rivalries:'Every series between two franchises since 1920, and the rivalries fans feel most, from the Know Rivalry surveys: records, streaks, upsets and every meeting.',
 playoffs:'Every league champion since 1920, every Super Bowl, and how each franchise has done in January.',
 upsets:'The games Elo was surest about, and got wrong.'};
 function route(){
@@ -333,13 +354,13 @@ function route(){
   for(const [k,id] of Object.entries(VIEWS))$(id).hidden=k!==v;
   for(const a of document.querySelectorAll('.tabs a'))a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   $('h1').textContent=H1[v];$('lede').textContent=LEDE[v];
-  ({sim:routeSim,elo:routeElo,team:routeTeam,season:routeSeason,coach:routeCoach,tree:routeTree,draft:routeDraft,stadiums:routeStad,playoffs:drawPO,upsets:drawUp})[v](parts.slice(1));
+  ({sim:routeSim,elo:routeElo,team:routeTeam,season:routeSeason,coach:routeCoach,tree:routeTree,draft:routeDraft,stadiums:routeStad,rivalries:routeRiv,playoffs:drawPO,upsets:drawUp})[v](parts.slice(1));
 }
 function go(h){if(location.hash==='#'+h)route();else location.hash=h}
 function init(){
   $('mK').textContent=`K = ${M.K} and ${M.HFA} Elo of home field`;$('mPer').textContent=M.perElo.toFixed(3);$('mSd').textContent=M.sd.toFixed(1);
   $('thru').textContent=`Data runs through games of ${new Date(M.lastDate+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}.`;
-  setupSim();setupElo();setupTeam();setupSeason();setupCoach();setupTree();setupDraft();setupStad();setupPO();setupUp();
+  setupSim();setupElo();setupTeam();setupSeason();setupCoach();setupTree();setupDraft();setupStad();setupRiv();setupPO();setupUp();
   addEventListener('hashchange',route);route();
   addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{if(!$('vElo').hidden)drawElo();if(!$('vSim').hidden&&lastSim)drawHist(lastSim);if(!$('vUp').hidden)drawUpChart()},150)});
 }
@@ -871,6 +892,86 @@ function drawStadDetail(used,bySt){
   <div class="grid2" style="margin-top:14px"><div><h3>Tenants</h3><table><tbody>${spans.map(z=>`<tr><td class="l">${lg(z.id,z.to)}<a href="#team/${z.id}">${esc(tname(z.id,z.to))}</a></td><td>${z.from===z.to?z.from:z.from+'–'+z.to}</td><td class="l"><small>${[...z.nm].map(esc).join(', ')}</small></td></tr>`).join('')}</tbody></table></div>
   <div><h3>Best and worst seasons at home</h3><table><thead><tr><th class="l">Season</th><th>Record</th><th>Edge</th></tr></thead><tbody>${[...best.slice(0,4),...(best.length>8?best.slice(-4):[])].map(([x,o])=>`<tr><td class="l"><a href="#season/${x.id}/${x.y}">${x.y} ${esc(tname(x.id,x.y))}</a></td><td>${sRec(o)}</td><td>${sEdg(o)}</td></tr>`).join('')}</tbody></table></div></div>`;
   $('stClose').onclick=e=>{e.preventDefault();SD.sel=-1;history.replaceState(null,'','#stadiums');drawStad()};
+}
+
+/* ---------------- rivalries ---------------- */
+const RV={d:null};
+const rvKey=(a,b)=>a<b?a+'|'+b:b+'|'+a;
+function rvSeries(a,b){
+  const gs=[];for(const i of TG[a]||[]){const g=G[i];if(g[2]===b||g[3]===b)gs.push(g)}
+  return gs.sort((x,y)=>x[1].localeCompare(y[1]));
+}
+function rvSum(a,b,gs){
+  const o={n:gs.length,w:0,l:0,t:0,pf:0,pa:0,pw:0,pl:0,pt:0,last:null,streak:[0,''],best:{},cur:[0,'']};let run=[0,''];
+  for(const g of gs){const h=g[2]===a,my=h?g[4]:g[5],th=h?g[5]:g[4],r=my>th?'W':my<th?'L':'T';
+    o.pf+=my;o.pa+=th;r==='W'?o.w++:r==='L'?o.l++:o.t++;if(g[7]){r==='W'?o.pw++:r==='L'?o.pl++:o.pt++}
+    run=run[1]===r?[run[0]+1,r]:[1,r];if(r!=='T'&&run[0]>(o.best[r]?.[0]||0))o.best[r]=[run[0],g[0]];o.last=g}
+  o.cur=run;return o;
+}
+function setupRiv(){
+  teamOptions($('rvA'));teamOptions($('rvB'));
+  $('rvA').onchange=()=>go('rivalries'+($('rvA').value?'/'+$('rvA').value+($('rvB').value&&$('rvB').value!==$('rvA').value?'-'+$('rvB').value:''):''));
+  $('rvB').onchange=()=>{const a=$('rvA').value,b=$('rvB').value;if(a&&b&&a!==b)go('rivalries/'+a+'-'+b);else if(a)go('rivalries/'+a)};
+  seg('rvKind',()=>drawRivList());
+  $('rvList').onclick=e=>{const tr=e.target.closest('tr[data-p]');if(tr)go('rivalries/'+tr.dataset.p)};
+}
+async function routeRiv(p){
+  if(!RV.d){try{RV.d=await J('rivalries.json');RV.pts={};for(const [a,b,pa,pb] of RV.d){RV.pts[a+'|'+b]=[pa,pb];RV.pts[b+'|'+a]=[pb,pa]}}catch(e){$('rvListNote').textContent='Could not load the rivalries: '+e.message;return}}
+  const [a,b]=(p[0]||'').split('-');
+  $('rvA').value=TM[a]?a:'';$('rvB').value=TM[b]?b:'';
+  if(TM[a]&&TM[b]&&a!==b){$('rvPair').hidden=false;drawRivPair(a,b)}else $('rvPair').hidden=true;
+  drawRivList();
+}
+function drawRivList(){
+  const a=$('rvA').value,b=$('rvB').value,kind=segv('rvKind');let pairs;
+  if(kind==='fans')pairs=RV.d.filter(r=>!a||r[0]===a||r[1]===a).map(r=>[r[0],r[1]]);
+  else{const seen=new Map();for(const g of G){if(a&&g[2]!==a&&g[3]!==a)continue;const k=rvKey(g[2],g[3]);seen.set(k,(seen.get(k)||0)+1)}
+    pairs=[...seen.entries()].filter(([,n])=>n>=(kind==='close'?30:1)).map(([k])=>k.split('|'));}
+  let rows=pairs.map(([x,y])=>{if(a&&y===a)[x,y]=[y,x];const gs=rvSeries(x,y),s=rvSum(x,y,gs),pt=RV.pts[x+'|'+y];return{x,y,gs,s,pt}}).filter(r=>r.s.n);
+  if(kind==='most')rows.sort((p,q)=>q.s.n-p.s.n);
+  else if(kind==='close')rows.sort((p,q)=>Math.abs(p.s.w-p.s.l)/p.s.n-Math.abs(q.s.w-q.s.l)/q.s.n||q.s.n-p.s.n);
+  else rows.sort((p,q)=>(q.pt[0]+q.pt[1])-(p.pt[0]+p.pt[1]));
+  rows=rows.slice(0,100);
+  $('rvListH').textContent=kind==='fans'?(a?`${TM[a].nm}’ rivals, as the fans see them`:'The NFL’s rivalries, as the fans see them'):kind==='most'?'The most-played series':'The closest series (30 games or more)';
+  $('rvListNote').textContent=(kind==='fans'?'Ranked by the rivalry points both fan bases give each other. ':kind==='close'?'Ranked by how even the record is. ':'')+'Tap a series for its whole history.';
+  const yr=M.lastSeason;
+  $('rvList').innerHTML=`<thead><tr><th>#</th><th class="l">Series</th><th>Fan points</th><th>Games</th><th class="l">Record</th><th>Playoffs</th><th class="l">Last meeting</th></tr></thead><tbody>${rows.map((r,i)=>{const s=r.s,lead=s.w>s.l?r.x:s.l>s.w?r.y:'',g=s.last,h=g[2]===r.x;
+    const rec=lead===r.y?`${s.l}–${s.w}${s.t?'–'+s.t:''}`:`${s.w}–${s.l}${s.t?'–'+s.t:''}`;
+    return`<tr data-p="${r.x}-${r.y}" class="${r.x===a&&r.y===$('rvB').value?'sel':''}"><td>${i+1}</td><td class="l">${lg(r.x,Math.min(yr,TM[r.x].last))}${esc(TM[r.x].nm)}<br>${lg(r.y,Math.min(yr,TM[r.y].last))}${esc(TM[r.y].nm)}</td><td>${r.pt?`<b>${(r.pt[0]+r.pt[1]).toFixed(1)}</b><br><small class="note">${r.pt[0].toFixed(0)} / ${r.pt[1].toFixed(0)}</small>`:'—'}</td><td>${s.n}</td><td class="l">${lead?esc(TM[lead].nm.split(' ').pop())+' lead ':'Even '}${rec}</td><td>${s.pw+s.pl+s.pt?`${s.pw}–${s.pl}`:''}</td><td class="l">${g[0]} · ${esc(tname(g[4]>g[5]?g[2]:g[3],g[0]).split(' ').pop())} ${Math.max(g[4],g[5])}–${Math.min(g[4],g[5])}</td></tr>`}).join('')}</tbody>`;
+}
+function drawRivPair(a,b){
+  const gs=rvSeries(a,b),s=rvSum(a,b,gs),pt=RV.pts[a+'|'+b],yr=gs.length?gs[gs.length-1][0]:M.lastSeason;
+  const na=tname(a,yr),nb=tname(b,yr),sa=na.split(' ').pop(),sb=nb.split(' ').pop(),ca=TM[a].c1,cb=TM[b].c1;
+  $('rvHead').innerHTML=`<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><h2 style="margin:0">${lg(a,yr)}${esc(na)} <span class="note">vs</span> ${lg(b,yr)}${esc(nb)}</h2></div>
+   ${pt?`<p style="margin:10px 0 4px">${esc(sa)} fans give the ${esc(sb)} <b>${pt[0].toFixed(1)}</b> of their 100 rivalry points; ${esc(sb)} fans give the ${esc(sa)} <b>${pt[1].toFixed(1)}</b>. Together: <b>${(pt[0]+pt[1]).toFixed(1)}</b> of 200${RV.d.findIndex(r=>rvKey(r[0],r[1])===rvKey(a,b))>=0?`, the NFL’s No. ${RV.d.findIndex(r=>rvKey(r[0],r[1])===rvKey(a,b))+1} rivalry in the survey`:''}.</p>
+   <div style="display:flex;height:14px;border-radius:7px;overflow:hidden;max-width:560px"><div style="width:${pt[0]/2}%;background:${ca}" title="${esc(sa)} fans: ${pt[0]}"></div><div style="flex:1;background:var(--line)"></div><div style="width:${pt[1]/2}%;background:${cb}" title="${esc(sb)} fans: ${pt[1]}"></div></div>`:`<p class="note" style="margin:8px 0 0">Not among the rivalries in the Know Rivalry fan survey.</p>`}`;
+  if(!s.n){$('rvFacts').innerHTML='<div><b>0</b><span>Games</span></div>';$('rvChart').innerHTML='';$('rvDec').innerHTML=$('rvBig').innerHTML=$('rvGames').innerHTML='';$('rvChartNote').textContent='These two franchises have never played.';return}
+  const lead=s.w>s.l?sa:s.l>s.w?sb:'';
+  $('rvFacts').innerHTML=[[s.n,`Games since ${gs[0][0]}`],[`${s.w}–${s.l}${s.t?'–'+s.t:''}`,lead?`${esc(sa)} record (${esc(lead)} lead)`:'Series even'],[`${s.pf}–${s.pa}`,'Points'],[s.pw+s.pl+s.pt?`${s.pw}–${s.pl}${s.pt?'–'+s.pt:''}`:'—','Playoff record'],[`${s.best.W?.[0]||0} · ${s.best.L?.[0]||0}`,`Longest streaks (${esc(sa)} · ${esc(sb)})`],[s.cur[1]==='T'?'Tie':`${s.cur[0]} ${s.cur[1]==='W'?esc(sa):esc(sb)}`,'Current streak']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+  // chart: series lead after each game
+  const W=900,H=300,L=110,R=16,T=16,B=30;let lv=0;const pts=gs.map((g,i)=>{const h=g[2]===a,my=h?g[4]:g[5],th=h?g[5]:g[4];lv+=my>th?1:my<th?-1:0;return[i,lv,g,my,th]});
+  const hi=Math.max(1,...pts.map(p=>p[1])),lo=Math.min(-1,...pts.map(p=>p[1])),X=i=>L+i/Math.max(1,gs.length-1)*(W-L-R),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+  let g=`<rect x="${L}" y="${T}" width="${W-L-R}" height="${Y(0)-T}" fill="${ca}" opacity=".06"/><rect x="${L}" y="${Y(0)}" width="${W-L-R}" height="${H-B-Y(0)}" fill="${cb}" opacity=".06"/><line x1="${L}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--muted)"/>`;
+  const step=Math.max(1,Math.ceil((hi-lo)/8));for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)if(v)g+=`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--muted)">${v>0?esc(sa)+' +'+v:esc(sb)+' +'+(-v)}</text>`;
+  let lastDec=null;pts.forEach(([i,,gm])=>{const d=Math.floor(gm[0]/10)*10;if(d!==lastDec&&(i===0||gm[0]%10<3)){lastDec=d;g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--muted)">${gm[0]}</text>`}});
+  g+=`<path d="${pts.map(([i,v],k)=>(k?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1)).join('')}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+  g+=pts.map(([i,v,gm,my,th])=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${gm[7]?5:3}" fill="${my>th?ca:my<th?cb:'var(--muted)'}" stroke="${gm[7]?'var(--ink)':'none'}" data-i="${i}"/>`).join('');
+  const svg=$('rvChart');svg.innerHTML=g;
+  $('rvChartNote').textContent=`The line climbs with each ${sa} win and falls with each ${sb} win; larger outlined dots are playoff games. Hover for the score.`;
+  svg.onmousemove=e=>{const c=e.target.closest('circle'),tip=$('rvTip');if(!c){tip.hidden=true;return}const [,v,gm]=pts[+c.dataset.i];tip.hidden=false;tip.innerHTML=`<b>${gm[1]}</b>${gm[7]?' · '+({w:'Wild card',d:'Divisional',c:'Title game',s:'Super Bowl'}[gm[7]]):''}<br>${esc(tname(gm[3],gm[0]))} ${gm[5]} ${gm[6]?'vs':'at'} ${esc(tname(gm[2],gm[0]))} ${gm[4]}<br><small>Series after: ${v>0?esc(sa)+' +'+v:v<0?esc(sb)+' +'+(-v):'even'}</small>`;const bb=svg.parentNode.getBoundingClientRect();tip.style.left=Math.min(e.clientX-bb.left+12,bb.width-290)+'px';tip.style.top=Math.max(0,e.clientY-bb.top-80)+'px'};
+  svg.onmouseleave=()=>$('rvTip').hidden=true;
+  // decades
+  const dec={};for(const gm of gs){const d=Math.floor(gm[0]/10)*10;(dec[d]=dec[d]||[]).push(gm)}
+  $('rvDec').innerHTML=`<thead><tr><th class="l">Decade</th><th>Games</th><th>${esc(sa)}</th><th>${esc(sb)}</th><th>Ties</th><th>Avg score</th></tr></thead><tbody>${Object.keys(dec).sort().map(d=>{const o=rvSum(a,b,dec[d]);return`<tr><td class="l">${d}s</td><td>${o.n}</td><td>${o.w}</td><td>${o.l}</td><td>${o.t||''}</td><td>${(o.pf/o.n).toFixed(1)}–${(o.pa/o.n).toFixed(1)}</td></tr>`}).join('')}</tbody>`;
+  // upsets and blowouts
+  const info=gm=>{const hw=gm[4]>gm[5],p=hw?gm[12]:1-gm[12];return{gm,win:gm[4]===gm[5]?null:hw?gm[2]:gm[3],p,m:Math.abs(gm[4]-gm[5])}};
+  const all=gs.map(info).filter(x=>x.win);
+  const ups=[...all].sort((x,y)=>x.p-y.p).slice(0,5),bigA=all.filter(x=>x.win===a).sort((x,y)=>y.m-x.m)[0],bigB=all.filter(x=>x.win===b).sort((x,y)=>y.m-x.m)[0];
+  const line=(x,lab)=>`<tr><td class="l">${lab}</td><td class="l">${x.gm[1]}${x.gm[7]?' ('+({w:'Wild card',d:'Divisional',c:'Title game',s:'Super Bowl'}[x.gm[7]])+')':''}</td><td class="l">${esc(tname(x.win,x.gm[0]))} ${Math.max(x.gm[4],x.gm[5])}–${Math.min(x.gm[4],x.gm[5])}</td><td>${(x.p*100).toFixed(0)}%</td></tr>`;
+  $('rvBig').innerHTML=`<thead><tr><th class="l"></th><th class="l">Date</th><th class="l">Winner</th><th>Winner’s chance</th></tr></thead><tbody>${ups.map((x,i)=>line(x,i?'':'Upsets')).join('')}${bigA?line(bigA,'Widest '+esc(sa)+' win'):''}${bigB?line(bigB,'Widest '+esc(sb)+' win'):''}</tbody>`;
+  // all games
+  $('rvGames').innerHTML=`<thead><tr><th class="l">Date</th><th class="l">Game</th><th class="l">Score</th><th>${esc(sa)} chance</th><th>${esc(sa)} Elo</th><th>${esc(sb)} Elo</th></tr></thead><tbody>${[...gs].reverse().map(gm=>{const h=gm[2]===a,my=h?gm[4]:gm[5],th=h?gm[5]:gm[4],pa=h?gm[12]:1-gm[12];
+    return`<tr><td class="l"><a href="#season/${a}/${gm[0]}">${gm[1]}</a></td><td class="l">${gm[7]?'<b>'+({w:'Wild card',d:'Divisional',c:'Title game',s:'Super Bowl'}[gm[7]])+'</b> · ':''}${gm[6]?'Neutral site':h?esc(tname(a,gm[0]).split(' ').pop())+' home':esc(tname(b,gm[0]).split(' ').pop())+' home'}</td><td class="l" style="color:${my>th?ca:my<th?cb:'inherit'};font-weight:600">${my>th?esc(sa):my<th?esc(sb):'Tie'} ${Math.max(my,th)}–${Math.min(my,th)}</td><td>${(pa*100).toFixed(0)}%</td><td>${Math.round(h?gm[8]:gm[9])}</td><td>${Math.round(h?gm[9]:gm[8])}</td></tr>`}).join('')}</tbody>`;
 }
 </script>
 </body>

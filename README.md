@@ -14,6 +14,7 @@ Live: https://zachzc3.github.io/nfl-cross-era-sim/
 - **Coaching tree** (`#tree/Sean_McVay`): one zoomable family tree of 541 head coaches, each under his main mentor (the head coach he spent the most seasons with before his first head job, assistant years counting ten times playing years), placed at the year of his first head job with the logo of the team he coached longest. A year slider (with Play) lights up that season's head coaches; tapping a coach traces his line back and lists his protégés. A table ranks the biggest trees.
 - **Draft** (`#draft/GB`): all 27,253 picks of every NFL draft since 1936 and the AFL drafts of 1960–66, on a map of the colleges they came from (one circle per college, sized by picks, gold rings for Hall of Famers; tap one to list its players). Filters for team, years, round, position group (QB, RB, WR, TE, OL, DL, LB, DB, K/P) and a toggle for everyone, Pro Bowlers only or Hall of Famers only. Picks can be sorted by position, by draft and pick or by college; tables count picks by position and college and rank the best draft classes.
 - **Stadiums** (`#stadiums/Lambeau_Field`, or `#stadiums/GB` for a team): every home stadium since 1920 on one map (156 stadiums, coloured by the team that played there longest, sized by home games, faded once gone), with filters for team, years, roof and regular season or playoffs. A table of stadiums with tenants, opening year, capacity, roof, surface, home record and home edge; home edge by team, by roof and by decade; and a chart of home-field advantage season by season. Tapping a stadium shows its tenants, the names it went by and its best and worst home seasons.
+- **Rivalries** (`#rivalries/CHI-GB`, or `#rivalries/GB` for one team's rivals): the 61 NFL rivalries in the Know Rivalry fan surveys, ranked by the rivalry points both fan bases give each other, or every series ranked by games played or by how even it is. Each series shows both fan bases' points, the record, points, playoff record, longest and current streaks, a chart of the series lead game by game, records by decade, the biggest upsets and blowouts, and every meeting with its pregame Elo odds.
 - **Playoffs & Super Bowl** (`#playoffs`): every champion since 1920 (NFL by standings through 1931, title games after, AAFC 1946–49, AFL 1960–69, Super Bowls from the 1966 season), sortable by the champion's Elo, and each franchise's titles, Super Bowls and playoff record.
 - **Upsets** (`#upsets`): the 100 biggest upsets by the winner's pregame Elo chance, by team, span or playoffs only, and the share of games won by the Elo underdog each season.
 
@@ -25,6 +26,7 @@ Live: https://zachzc3.github.io/nfl-cross-era-sim/
 | [nflverse-data](https://github.com/nflverse/nflverse-data) `schedules` release, `games.csv` | The same fields for 2023 on (and a check of 1999–2022: all 6,421 games match 538's scores); each stadium's roof from 1999 | CC BY 4.0 |
 | Wikipedia | Franchise names by season; head coaches of each team-season (the infobox of every "1985 Chicago Bears season" article); coaching careers (each head coach's infobox) | CC BY-SA |
 | Wikipedia | Every draft pick (the yearly "1985 NFL draft" articles, with their Pro Bowl marks); Hall of Famers ("List of Pro Football Hall of Fame inductees"); each college's location (the university article's coordinates); each team-season's home stadium (the season article's infobox) and each stadium's location, opening and closing years, capacity and surface (the stadium article) | CC BY-SA |
+| [Know Rivalry](https://knowrivalry.com/league/nfl/) (Tyler & Cobbs, fan surveys) | Rivalry points each team's fans give their rivals (the NFL team pages) | CC BY-SA |
 | [us-atlas](https://github.com/topojson/us-atlas) `states-10m` (`states.json`) | State outlines on the draft map, from the U.S. Census Bureau | ISC (Census data: public domain) |
 | ESPN's public logo CDN | Team logos (`logos/`, 96px PNGs of today's 32 franchises, as on the college site) | Trademarks of the teams, shown for identification only |
 
@@ -54,6 +56,9 @@ python -I scripts/fetch_wiki.py coords raw/stadium_titles.txt raw/stadium_coords
 python -I scripts/build_stadiums.py . raw                                 # stadiums.json, and raw/city_titles.txt for stadiums with no coordinates
 python -I scripts/fetch_wiki.py coords raw/city_titles.txt raw/city_coords.json
 python -I scripts/build_stadiums.py . raw                                 # again, placing those at their town
+# rivalries: save knowrivalry.com/league/nfl/ and each NFL team page it links (32 pages, one at a time) in raw/knowrivalry/
+python -I scripts/parse_rivalry.py raw/knowrivalry > raw/rivalry_points.json
+python -I scripts/build_rivalry.py . raw                                  # rivalries.json
 ```
 
 **Head coaches.** A season with a coaching change is split by the record or game span the article gives ("(4–5)", "(First 15 games)"); from 1999 nflverse's per-game coaches set the split. Where an article names several coaches with no split (common in the 1920s–40s, when teams had co-coaches), each is credited with the whole season. 47 team-seasons have no coach found, nearly all 1920 non-league opponents. Logos show only for seasons played under today's nickname (no Titans logo on the Houston Oilers).
@@ -78,13 +83,13 @@ python -I scripts/build_stadiums.py . raw                                 # agai
 
 Features of the college site still to build for the NFL:
 
-1. **Rivalries**: series records, streaks and upsets for the big rivalries, and division rivalries.
-2. **Schedules**: strength of schedule from opponents' Elo.
-3. **Fanbase**: Wikipedia page views and openly licensed survey data only.
-4. **Team twins**: the most similar team-seasons from other eras, as on the college site.
-5. Retro playoffs and what-ifs (for example, a 14-team field in every season).
-6. College head coaches in the tree (the college site's coach data could link the two trees).
-7. Stadiums: game-by-game venues for split seasons and neutral and international games (nflverse names each game's stadium from 1999), altitude and weather effects.
+1. **Schedules**: strength of schedule from opponents' Elo.
+2. **Fanbase**: Wikipedia page views and openly licensed survey data only.
+3. **Team twins**: the most similar team-seasons from other eras, as on the college site.
+4. Retro playoffs and what-ifs (for example, a 14-team field in every season).
+5. College head coaches in the tree (the college site's coach data could link the two trees).
+6. Stadiums: game-by-game venues for split seasons and neutral and international games (nflverse names each game's stadium from 1999), altitude and weather effects.
+7. Rivalries: Know Rivalry's other survey measures (the rivalry's ingredients, fans' prejudice and discrimination) from each rivalry's page.
 8. Draft: career value of each pick (games started, Pro Bowls, All-Pro) from openly licensed data, and draft-day trades.
 
 Not affiliated with the NFL.
