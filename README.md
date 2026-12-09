@@ -10,6 +10,8 @@ Live: https://zachzc3.github.io/nfl-cross-era-sim/
 - **Elo by team** (`#elo/KC,NE,SF/1920-2026`): up to three franchises game by game, with each one's best (★) and worst (▼) Elo and its titles (◆) in the seasons shown; hover for each game.
 - **Team history** (`#team/GB`): all-time and playoff records, titles, Super Bowls and every season with its record, points, offense and defense ratings, Elo and finish.
 - **Season** (`#season/MIA/1972`): every game with the pregame Elo win chance and the Elo change, plus that season's whole league ranked by Elo.
+- **Coaches** (`#coach/Bill_Belichick`): every head coach since 1920 with his regular-season and playoff records, titles, Super Bowls and his teams' average Elo going into his games; every season he coached, who he coached under and which later head coaches worked for him. A sortable table of every head coach.
+- **Coaching tree** (`#tree/Sean_McVay`): one zoomable family tree of 541 head coaches, each under his main mentor (the head coach he spent the most seasons with before his first head job, assistant years counting ten times playing years), placed at the year of his first head job with the logo of the team he coached longest. A year slider (with Play) lights up that season's head coaches; tapping a coach traces his line back and lists his protégés. A table ranks the biggest trees.
 - **Playoffs & Super Bowl** (`#playoffs`): every champion since 1920 (NFL by standings through 1931, title games after, AAFC 1946–49, AFL 1960–69, Super Bowls from the 1966 season), sortable by the champion's Elo, and each franchise's titles, Super Bowls and playoff record.
 - **Upsets** (`#upsets`): the 100 biggest upsets by the winner's pregame Elo chance, by team, span or playoffs only, and the share of games won by the Elo underdog each season.
 
@@ -19,7 +21,8 @@ Live: https://zachzc3.github.io/nfl-cross-era-sim/
 | --- | --- | --- |
 | FiveThirtyEight, [`nfl_elo.csv`](https://github.com/fivethirtyeight/data/tree/master/nfl-elo) (the Internet Archive's copy of March 2025, since the original link now redirects) | Game dates, teams, scores, neutral-site and playoff flags, 1920–2022 | CC BY 4.0 |
 | [nflverse-data](https://github.com/nflverse/nflverse-data) `schedules` release, `games.csv` | The same fields for 2023 on (and a check of 1999–2022: all 6,421 games match 538's scores) | CC BY 4.0 |
-| Wikipedia | Franchise names by season | CC BY-SA |
+| Wikipedia | Franchise names by season; head coaches of each team-season (the infobox of every "1985 Chicago Bears season" article); coaching careers (each head coach's infobox) | CC BY-SA |
+| ESPN's public logo CDN | Team logos (`logos/`, 96px PNGs of today's 32 franchises, as on the college site) | Trademarks of the teams, shown for identification only |
 
 538's own Elo columns and nflverse's betting-line columns are not read: Elo is computed here. Raw downloads live in `raw/` (git-ignored). Pro-Football-Reference is used only to check numbers, never as data.
 
@@ -28,7 +31,17 @@ mkdir raw
 curl -L -o raw/nfl_elo.csv "https://web.archive.org/web/20250306125358id_/https://projects.fivethirtyeight.com/nfl-api/nfl_elo.csv"
 curl -L -o raw/games.csv "https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv"
 python -I scripts/build.py raw .
+python -I scripts/fetch_wiki.py seasons seasons.json raw/wiki_seasons     # every team-season article
+python -I scripts/coach_seasons.py alt . > raw/alt_titles.txt             # "(NFL) season" titles where the plain one is another sport's
+python -I scripts/fetch_wiki.py titles raw/alt_titles.txt raw/wiki_seasons
+python -I scripts/coach_seasons.py . raw                                  # head coaches per team-season
+python -I scripts/fetch_wiki.py titles raw/coach_titles.txt raw/wiki_coaches
+python -I scripts/build_coaches.py . raw                                  # coaches.json
 ```
+
+**Head coaches.** A season with a coaching change is split by the record or game span the article gives ("(4–5)", "(First 15 games)"); from 1999 nflverse's per-game coaches set the split. Where an article names several coaches with no split (common in the 1920s–40s, when teams had co-coaches), each is credited with the whole season. 47 team-seasons have no coach found, nearly all 1920 non-league opponents. Logos show only for seasons played under today's nickname (no Titans logo on the Houston Oilers).
+
+**Coaching tree.** Each head coach's Wikipedia infobox lists his career (`coach_yearsN`/`coach_teamN`, or the `past_coaching` and `past_teams` lists). Every season he spent with an NFL, AFL or AAFC team before his own first head job here, as an assistant or a player, links him to that team's head coach that season. Scouting, front-office and analyst jobs are left out. College jobs don't count.
 
 `scripts/build.py` writes `games.json` (every game: season, date, home, away, scores, neutral, playoff round, both teams' Elo before and after, home win chance), `seasons.json` (every team-season), `champions.json`, `teams.json` and `meta.json`. `scripts/franchises.py` holds franchise names by season, colours and leagues. After changing any `.json` file, bump `DATA_V` near the top of `index.html`.
 
@@ -44,13 +57,13 @@ python -I scripts/build.py raw .
 
 Features of the college site still to build for the NFL:
 
-1. **Coaches and a coaching family tree**: head coaches by season (nflverse schedules name them from 1999; Wikipedia's team season articles before that), Elo by coach, and mentor trees from coaches' Wikipedia articles.
-2. **Draft**: every pick from Wikipedia's yearly NFL Draft articles (not nflverse's draft file, which comes from Pro-Football-Reference).
-3. **Stadiums and home-field advantage**: stadiums by season from Wikipedia, home-field Elo by team, stadium and era, a stadium map.
-4. **Rivalries**: series records, streaks and upsets for the big rivalries, and division rivalries.
-5. **Schedules**: strength of schedule from opponents' Elo.
-6. **Fanbase**: Wikipedia page views and openly licensed survey data only.
-7. **Team twins**: the most similar team-seasons from other eras, as on the college site.
-8. Retro playoffs and what-ifs (for example, a 14-team field in every season).
+1. **Draft**: every pick from Wikipedia's yearly NFL Draft articles (not nflverse's draft file, which comes from Pro-Football-Reference).
+2. **Stadiums and home-field advantage**: stadiums by season from Wikipedia, home-field Elo by team, stadium and era, a stadium map.
+3. **Rivalries**: series records, streaks and upsets for the big rivalries, and division rivalries.
+4. **Schedules**: strength of schedule from opponents' Elo.
+5. **Fanbase**: Wikipedia page views and openly licensed survey data only.
+6. **Team twins**: the most similar team-seasons from other eras, as on the college site.
+7. Retro playoffs and what-ifs (for example, a 14-team field in every season).
+8. College head coaches in the tree (the college site's coach data could link the two trees).
 
 Not affiliated with the NFL.

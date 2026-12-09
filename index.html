@@ -91,16 +91,32 @@ a{color:var(--acc)}
 .axis text{fill:var(--mute);font-size:12px;font-family:Barlow}
 .axis line,.grid line{stroke:var(--line)}
 footer{color:var(--mute);font-size:13px}
+.lg{width:22px;height:22px;object-fit:contain;vertical-align:-6px;margin-right:6px}
+.blogo{width:clamp(48px,7vw,72px);height:clamp(48px,7vw,72px);object-fit:contain;background:rgba(255,255,255,.92);border-radius:50%;padding:6px;flex:none}
+.tid{display:flex;align-items:center;gap:clamp(10px,2vw,16px)}.tm.b .tid{flex-direction:row-reverse}
+.thead{display:flex;align-items:center;gap:14px}.thead .blogo{width:56px;height:56px}
+.coachlk{color:inherit;text-decoration:underline dotted;text-underline-offset:3px}
+#ftFig{position:relative;height:76vh;overflow:hidden;touch-action:none;cursor:grab;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+#ftSvg{width:100%;height:100%;display:block}
+.fn rect{fill:var(--card);stroke:var(--line);stroke-width:1}.fn text{fill:var(--ink);font:600 12.5px Barlow}.fn text.y{fill:var(--mute);font:500 11px Barlow}
+.fn{cursor:pointer}.fn:hover rect{stroke:var(--acc);stroke-width:2}
+.fe{fill:none;stroke:var(--mute);stroke-width:1.2;opacity:.55}
+#ftSvg.dim .fn:not(.lit){opacity:.18}#ftSvg.dim .fe:not(.lit){opacity:.08}
+.fn.sel rect{stroke:var(--acc);stroke-width:3}.fe.path{stroke:var(--acc);stroke-width:2.5;opacity:1}
+.yl line{stroke:var(--line)}.yl text{fill:var(--mute);font:600 13px "Barlow Condensed"}
+.clist{display:flex;flex-wrap:wrap;gap:6px}.clist a{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:16px;padding:2px 10px;text-decoration:none;color:var(--ink);font-size:14px;background:var(--card)}.clist a:hover{border-color:var(--acc)}
+.clist small{color:var(--mute)}
+@media(max-width:760px){.tm.b .tid{flex-direction:row}}
 @media(max-width:760px){.pick,.teams,.grid2{grid-template-columns:minmax(0,1fr)}.vs{padding:0;text-align:center}.tm.b{grid-template-columns:minmax(0,1fr) auto;text-align:left}.tm.b .sc{order:0}.facts,.facts.six{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.efig{height:320px}}
 </style>
 <script>/* bump DATA_V whenever a .json data file changes, so browsers fetch the new copy */
-const DATA_V='20261209b';</script>
+const DATA_V='20261209c';</script>
 </head>
 <body>
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1 id="h1">Any team, any season, one field</h1>
 <p class="lede" id="lede">Pick two NFL team-seasons from 1920 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1920, AFL and AAFC included.</p>
-<nav class="tabs" aria-label="Views"><a href="#sim">Head to head</a><a href="#elo">Elo by team</a><a href="#team">Team history</a><a href="#season">Season</a><a href="#playoffs">Playoffs &amp; Super Bowl</a><a href="#upsets">Upsets</a></nav>
+<nav class="tabs" aria-label="Views"><a href="#sim">Head to head</a><a href="#elo">Elo by team</a><a href="#team">Team history</a><a href="#season">Season</a><a href="#coach">Coaches</a><a href="#tree">Coaching tree</a><a href="#playoffs">Playoffs &amp; Super Bowl</a><a href="#upsets">Upsets</a></nav>
 </div></header>
 
 <main class="band" style="padding-top:0" id="vSim"><div class="wrap">
@@ -118,8 +134,8 @@ const DATA_V='20261209b';</script>
 <p id="status">Loading ratings…</p>
 <section class="board" id="board" hidden aria-live="polite">
   <div class="teams">
-    <div class="tm a"><div><div class="yr" id="yrA"></div><div class="nm" id="nmA"></div><div class="rec" id="recA"></div></div><div class="sc num" id="scA"></div></div>
-    <div class="tm b"><div><div class="yr" id="yrB"></div><div class="nm" id="nmB"></div><div class="rec" id="recB"></div></div><div class="sc num" id="scB"></div></div>
+    <div class="tm a"><div class="tid"><img class="blogo" id="lgA" alt="" hidden><div><div class="yr" id="yrA"></div><div class="nm" id="nmA"></div><div class="rec" id="coA"></div><div class="rec" id="recA"></div></div></div><div class="sc num" id="scA"></div></div>
+    <div class="tm b"><div class="tid"><img class="blogo" id="lgB" alt="" hidden><div><div class="yr" id="yrB"></div><div class="nm" id="nmB"></div><div class="rec" id="coB"></div><div class="rec" id="recB"></div></div></div><div class="sc num" id="scB"></div></div>
   </div>
   <div class="odds"><div class="bar"><i id="barA"></i><i id="barB"></i></div>
   <div class="oddrow"><span id="pA"></span><span style="font-size:15px;font-family:Barlow;font-weight:500;color:#a9adb3;align-self:center">win probability</span><span id="pB"></span></div></div>
@@ -174,6 +190,25 @@ const DATA_V='20261209b';</script>
 <div class="card" style="margin-top:20px"><h2>Standings</h2><p class="note" style="margin:0 0 8px" id="stNote"></p><div class="scroll"><table class="click" id="stTbl"></table></div></div>
 </div></main>
 
+<main class="band" style="padding-top:0" id="vCoach" hidden><div class="wrap">
+<div class="ectl"><div class="grow" style="flex:0 1 420px"><label for="cIn">Find a head coach</label><input id="cIn" class="search" list="cList" placeholder="Type a name, e.g. Vince Lombardi" autocomplete="off" style="font:inherit;font-size:16px;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;width:100%"><datalist id="cList"></datalist></div><button id="cTree">Show in the coaching tree</button></div>
+<section class="board" style="margin-top:16px" id="cBoard"><div class="thead" id="cHead"></div><div class="facts six" id="cFacts"></div></section>
+<div class="grid2" style="margin-top:20px"><div class="card"><h2>Head-coaching stops</h2><div class="scroll"><table class="click" id="cStops"></table></div><p class="note">Tap a season for its games. Elo is the team's average going into the games he coached.</p></div>
+<div class="card"><h2>Coached under</h2><div class="clist" id="cMent"></div><h2 style="margin-top:18px">Head coaches who worked for him</h2><div class="clist" id="cProt"></div><p class="note" id="cNote"></p></div></div>
+<div class="card" style="margin-top:20px"><div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end"><h2 style="margin:0">Every head coach</h2><div><label for="cMin">Show</label><select id="cMin" style="width:auto"><option value="48">48+ games</option><option value="16">16+ games</option><option value="0">Everyone</option></select></div></div><p class="note" style="margin:0 0 8px">Tap a column to sort, a row to open the coach. Titles are NFL titles before 1966, AFL and AAFC titles and Super Bowls.</p><div class="scroll" style="max-height:620px;overflow-y:auto"><table class="click" id="cAll"></table></div></div>
+</div></main>
+
+<main class="band" style="padding-top:0" id="vTree" hidden><div class="wrap">
+<div class="card" style="margin-top:16px"><h2 style="margin:0 0 4px">The family tree of NFL head coaches</h2><p class="note" id="ftSum" style="margin:0 0 10px"></p>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:0 0 8px"><div style="flex:1 1 240px"><label for="ftIn">Find a coach</label><input id="ftIn" list="cList" placeholder="e.g. Sean McVay" autocomplete="off" style="font:inherit;font-size:16px;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;width:100%"></div>
+<div class="seg" id="ftZ"><button data-z="-" aria-label="Zoom out">−</button><button data-z="+" aria-label="Zoom in">+</button><button data-z="fit">Whole tree</button></div>
+<div style="flex:2 1 320px"><label for="ftYr">Year: <b id="ftYo">all years</b> <span class="note" id="ftYn" style="margin:0"></span></label><div style="display:flex;gap:8px;align-items:center"><input type="range" id="ftYr" min="1920" max="2026" value="2026" style="flex:1" aria-label="Light up the head coaches of one year"><div class="seg" id="ftYB"><button data-y="play" aria-label="Play through the years">▶ Play</button><button data-y="all" aria-pressed="true">All years</button></div></div></div></div>
+<div id="ftFig"><svg id="ftSvg" role="img" aria-label="Family tree of NFL head coaches, oldest at the top"></svg><div class="tip" id="ftTip" hidden></div></div>
+<p class="note">Each coach hangs under one mentor: the head coach he spent the most seasons with before his own first head job, counting assistant years ten times playing years. Boxes sit at the year of the coach's first NFL (or AFL/AAFC) head job, with the logo of the team he coached longest; colours are the ten largest families. Drag to move, scroll or pinch to zoom, tap a coach to trace his line. Careers are from Wikipedia (CC BY-SA).</p></div>
+<div class="card" style="margin-top:20px" id="ftInfo" hidden><h2 id="ftIH" style="margin:0 0 6px"></h2><div id="ftLine" class="clist" style="margin-bottom:12px"></div><h2 style="font-size:22px">His head-coach protégés</h2><div id="ftKids" class="clist"></div></div>
+<div class="card" style="margin-top:20px"><h2 style="margin:0 0 4px">The biggest coaching trees</h2><p class="note" style="margin:0 0 8px">Every head coach with at least one protégé who became a head coach: direct protégés (any link), the whole family below him in the tree, and that family's titles. Tap a row to open his tree.</p><div class="scroll" style="max-height:560px;overflow-y:auto"><table class="click" id="ftBig"></table></div></div>
+</div></main>
+
 <main class="band" style="padding-top:0" id="vPO" hidden><div class="wrap">
 <div class="ectl"><div><label>Show</label><div class="seg" id="poSort"><button data-v="year" aria-pressed="true">By season</button><button data-v="elo" aria-pressed="false">Champions ranked by Elo</button></div></div></div>
 <div class="card" style="margin-top:16px"><h2 id="poH">Every champion</h2><p class="note" style="margin:0 0 8px">NFL champions 1920–31 by standings; title games from 1932 (AAFC 1946–49 and AFL 1960–69 apart); one champion, the Super Bowl winner, from 1966. Tap a row for the champion's season.</p><div class="scroll" style="max-height:640px;overflow-y:auto"><table class="click" id="poTbl"></table></div></div>
@@ -192,22 +227,29 @@ const DATA_V='20261209b';</script>
 </div></main>
 
 <footer class="band"><div class="wrap">
-<p>Game results: 1920–2022 from FiveThirtyEight's <a href="https://github.com/fivethirtyeight/data/tree/master/nfl-elo">NFL Elo data</a> (CC BY 4.0), 2023 on from <a href="https://github.com/nflverse/nflverse-data">nflverse</a>'s schedules (CC BY 4.0). Team names by season from Wikipedia (CC BY-SA). Elo, points ratings and simulations computed for this page. Not affiliated with the NFL. A companion to the <a href="https://zachzc3.github.io/cfb-cross-era-sim/">Cross-Era College Football Simulator</a>.</p>
+<p>Game results: 1920–2022 from FiveThirtyEight's <a href="https://github.com/fivethirtyeight/data/tree/master/nfl-elo">NFL Elo data</a> (CC BY 4.0), 2023 on from <a href="https://github.com/nflverse/nflverse-data">nflverse</a>'s schedules (CC BY 4.0). Team names by season, head coaches and coaching careers from Wikipedia (CC BY-SA). Team logos are trademarks of their teams, shown for identification. Elo, points ratings and simulations computed for this page. Not affiliated with the NFL. A companion to the <a href="https://zachzc3.github.io/cfb-cross-era-sim/">Cross-Era College Football Simulator</a>.</p>
 </div></footer>
 
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const J=f=>fetch(f+'?v='+DATA_V).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.json()});
-let G,S,C,T,M;               // games, seasons, champions, teams, meta
+let G,S,C,T,M,CO;               // games, seasons, champions, teams, meta
 const TM={}, SX={}, TG={}, YRS={};   // team by id; season row by id|year; game indices per team; seasons per team
 const fmt1=x=>(x>0?'+':'')+x.toFixed(1), pct=x=>(x*100).toFixed(x>.995||x<.005?1:0)+'%';
 const rec=r=>`${r.w}–${r.l}${r.t?'–'+r.t:''}`;
 const tname=(id,y)=>{const t=TM[id];if(!t)return id;for(const [a,b,n] of t.names)if(y>=a&&y<=b)return n;return t.nm};
+const nick=n=>n.split(' ').pop();
+const lgsrc=(id,y)=>{const t=TM[id];if(!t||!t.active)return'';return y==null||nick(tname(id,y))===nick(t.nm)?`logos/${id}.png`:''};
+const lg=(id,y)=>{const s=lgsrc(id,y);return s?`<img class="lg" src="${s}" alt="" loading="lazy">`:`<span class="sw" style="background:${TM[id]?.c1||'#888'}"></span>`};
+const coachesOf=(id,y)=>{const ts=CO.ts[id+'|'+y];return ts?[...new Set(ts.flatMap(x=>x[0]))]:[]};
+const ckey=i=>encodeURIComponent((CO.c[i][1]||CO.c[i][0]).replace(/ /g,'_'));
+const clink=(i,cls='coachlk')=>`<a class="${cls}" href="#coach/${ckey(i)}">${esc(CO.c[i][0])}</a>`;
+const coachLine=(id,y)=>coachesOf(id,y).map(i=>clink(i)).join(', ');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-Promise.all(['games.json','seasons.json','champions.json','teams.json','meta.json'].map(J)).then(([g,s,c,t,m])=>{
-  G=g;S=s;C=c;T=t;M=m;
+Promise.all(['games.json','seasons.json','champions.json','teams.json','meta.json','coaches.json'].map(J)).then(([g,s,c,t,m,co])=>{
+  G=g;S=s;C=c;T=t;M=m;CO=co;
   for(const x of T)TM[x.id]=x;
   for(const r of S){SX[r.id+'|'+r.s]=r;(YRS[r.id]=YRS[r.id]||[]).push(r.s)}
   G.forEach((x,i)=>{(TG[x[2]]=TG[x[2]]||[]).push(i);(TG[x[3]]=TG[x[3]]||[]).push(i)});
@@ -225,12 +267,14 @@ function setSeg(id,v){for(const x of $(id).children)x.setAttribute('aria-pressed
 function rangeOptions(a,b,from,to){const ys=[];for(let y=M.firstSeason;y<=M.lastSeason;y++)ys.push(y);for(const s of [a,b])s.innerHTML=ys.map(y=>`<option>${y}</option>`).join('');a.value=from;b.value=to}
 
 /* ---------------- routing ---------------- */
-const VIEWS={sim:'vSim',elo:'vElo',team:'vTeam',season:'vSeason',playoffs:'vPO',upsets:'vUp'};
-const H1={sim:'Any team, any season, one field',elo:'Elo by team, every game since 1920',team:'Team history',season:'One season, game by game',playoffs:'Playoffs & Super Bowl',upsets:'Biggest upsets'};
+const VIEWS={sim:'vSim',elo:'vElo',team:'vTeam',season:'vSeason',coach:'vCoach',tree:'vTree',playoffs:'vPO',upsets:'vUp'};
+const H1={sim:'Any team, any season, one field',elo:'Elo by team, every game since 1920',team:'Team history',season:'One season, game by game',coach:'Head coaches',tree:'The coaching tree',playoffs:'Playoffs & Super Bowl',upsets:'Biggest upsets'};
 const LEDE={sim:'Pick two NFL team-seasons from 1920 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1920, AFL and AAFC included.',
 elo:'Up to three franchises, game by game, from their first season to the latest one.',
 team:'Every season a franchise has played, under every name it has had.',
 season:'Every game of one team-season, with the pregame Elo odds, and where it finished among the league.',
+coach:'Every head coach since 1920: his record, his teams’ Elo, his titles, and who he learned under.',
+tree:'Who coached under whom: 541 head coaches in one family tree, back to the 1920s.',
 playoffs:'Every league champion since 1920, every Super Bowl, and how each franchise has done in January.',
 upsets:'The games Elo was surest about, and got wrong.'};
 function route(){
@@ -238,13 +282,13 @@ function route(){
   for(const [k,id] of Object.entries(VIEWS))$(id).hidden=k!==v;
   for(const a of document.querySelectorAll('.tabs a'))a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   $('h1').textContent=H1[v];$('lede').textContent=LEDE[v];
-  ({sim:routeSim,elo:routeElo,team:routeTeam,season:routeSeason,playoffs:drawPO,upsets:drawUp})[v](parts.slice(1));
+  ({sim:routeSim,elo:routeElo,team:routeTeam,season:routeSeason,coach:routeCoach,tree:routeTree,playoffs:drawPO,upsets:drawUp})[v](parts.slice(1));
 }
 function go(h){if(location.hash==='#'+h)route();else location.hash=h}
 function init(){
   $('mK').textContent=`K = ${M.K} and ${M.HFA} Elo of home field`;$('mPer').textContent=M.perElo.toFixed(3);$('mSd').textContent=M.sd.toFixed(1);
   $('thru').textContent=`Data runs through games of ${new Date(M.lastDate+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}.`;
-  setupSim();setupElo();setupTeam();setupSeason();setupPO();setupUp();
+  setupSim();setupElo();setupTeam();setupSeason();setupCoach();setupTree();setupPO();setupUp();
   addEventListener('hashchange',route);route();
   addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{if(!$('vElo').hidden)drawElo();if(!$('vSim').hidden&&lastSim)drawHist(lastSim);if(!$('vUp').hidden)drawUpChart()},150)});
 }
@@ -301,6 +345,7 @@ function runSim(){
   let cA=col(a.id,'#9e1b32'),cB=col(b.id,'#555');const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),dist=(p,q)=>Math.hypot(...rgb(p).map((v,i)=>v-rgb(q)[i]));if(dist(cA,cB)<110){const alt=TM[b.id]?.c2||'#555';cB=dist(cA,alt)>=110&&dist('#ffffff',alt)>150?alt:'#3d4249'}
   document.documentElement.style.setProperty('--a',cA);document.documentElement.style.setProperty('--b',cB);
   $('yrA').textContent=a.s+' · '+a.lg;$('yrB').textContent=b.s+' · '+b.lg;$('nmA').textContent=a.nm;$('nmB').textContent=b.nm;
+  for(const [k,x] of [['A',a],['B',b]]){const im=$('lg'+k),src=lgsrc(x.id,x.s);im.hidden=!src;if(src)im.src=src;$('co'+k).innerHTML=coachLine(x.id,x.s)?'Coach: '+coachLine(x.id,x.s):''}
   $('recA').textContent=`${rec(a)}${a.res?' · '+a.res:''} · Elo ${Math.round(a.eloEnd)}`;$('recB').textContent=`${rec(b)}${b.res?' · '+b.res:''} · Elo ${Math.round(b.eloEnd)}`;
   $('scA').textContent=Math.round(sa/N);$('scB').textContent=Math.round(sb/N);
   $('barA').style.cssText=`width:${pA*100}%;background:${cA}`;$('barB').style.cssText=`width:${(1-pA)*100}%;background:${cB}`;
@@ -309,8 +354,8 @@ function runSim(){
   $('fTotal').textContent=total.toFixed(1);$('fBlow').textContent=`${pct(blowA/N)} / ${pct(blowB/N)}`;$('fOT').textContent=pct(ot/N);
   $('board').hidden=$('detail').hidden=false;$('status').hidden=true;
   lastSim={margins,a,b,cA,cB};drawHist(lastSim);
-  const rows=[['League',x=>x.lg],['Record',rec],['Playoffs',x=>x.pw+x.pl?`${x.pw}–${x.pl}`:'—'],['Finish',x=>x.res||(x.s===M.lastSeason?'Season under way':'Missed playoffs')],['Points per game',x=>(x.pf/x.g).toFixed(1)],['Allowed per game',x=>(x.pa/x.g).toFixed(1)],['League average',x=>x.mu.toFixed(1)],['Offense',x=>fmt1(x.off)],['Defense',x=>fmt1(x.def)],['Net',x=>fmt1(x.off+x.def)],['Elo at end',x=>Math.round(x.eloEnd)],['Peak Elo',x=>Math.round(x.peak)]];
-  $('tape').innerHTML=`<thead><tr><th></th><th>${a.s} ${esc(a.nm)}</th><th>${b.s} ${esc(b.nm)}</th></tr></thead><tbody>${rows.map(([k,f])=>`<tr><td>${k}</td><td>${f(a)}</td><td>${f(b)}</td></tr>`).join('')}</tbody>`;
+  const rows=[['League',x=>x.lg],['Record',rec],['Playoffs',x=>x.pw+x.pl?`${x.pw}–${x.pl}`:'—'],['Finish',x=>x.res||(x.s===M.lastSeason?'Season under way':'Missed playoffs')],['Points per game',x=>(x.pf/x.g).toFixed(1)],['Allowed per game',x=>(x.pa/x.g).toFixed(1)],['League average',x=>x.mu.toFixed(1)],['Offense',x=>fmt1(x.off)],['Defense',x=>fmt1(x.def)],['Net',x=>fmt1(x.off+x.def)],['Head coach',x=>coachesOf(x.id,x.s).map(i=>CO.c[i][0]).join(', ')||'—'],['Elo at end',x=>Math.round(x.eloEnd)],['Peak Elo',x=>Math.round(x.peak)]];
+  $('tape').innerHTML=`<thead><tr><th></th><th>${lg(a.id,a.s)}${a.s} ${esc(a.nm)}</th><th>${lg(b.id,b.s)}${b.s} ${esc(b.nm)}</th></tr></thead><tbody>${rows.map(([k,f])=>`<tr><td>${k}</td><td>${f(a)}</td><td>${f(b)}</td></tr>`).join('')}</tbody>`;
 }
 function drawHist({margins,a,b,cA,cB}){
   const svg=$('hsvg'),W=svg.clientWidth||600,H=svg.clientHeight||280,pad={l:36,r:8,t:10,b:28};
@@ -326,7 +371,7 @@ function drawHist({margins,a,b,cA,cB}){
 function drawBest(){
   const [f,t]=$('bestEra').value.split('-').map(Number);
   const rows=S.filter(r=>r.s>=f&&r.s<=t&&r.g>=8).sort((p,q)=>q.eloEnd-p.eloEnd).slice(0,40);
-  $('best').innerHTML=`<thead><tr><th>#</th><th class="l">Team</th><th>Record</th><th class="l">Finish</th><th>Off</th><th>Def</th><th>Elo</th></tr></thead><tbody>${rows.map((r,i)=>`<tr data-k="${r.id}|${r.s}"><td>${i+1}</td><td class="l">${r.s} ${esc(r.nm)}</td><td>${rec(r)}${r.pw+r.pl?` (${r.pw}–${r.pl})`:''}</td><td class="l">${r.champ?'<span class="trophy">🏆</span> ':''}${r.res||''}</td><td>${fmt1(r.off)}</td><td>${fmt1(r.def)}</td><td>${Math.round(r.eloEnd)}</td></tr>`).join('')}</tbody>`;
+  $('best').innerHTML=`<thead><tr><th>#</th><th class="l">Team</th><th>Record</th><th class="l">Finish</th><th>Off</th><th>Def</th><th>Elo</th></tr></thead><tbody>${rows.map((r,i)=>`<tr data-k="${r.id}|${r.s}"><td>${i+1}</td><td class="l">${lg(r.id,r.s)}${r.s} ${esc(r.nm)}</td><td>${rec(r)}${r.pw+r.pl?` (${r.pw}–${r.pl})`:''}</td><td class="l">${r.champ?'<span class="trophy">🏆</span> ':''}${r.res||''}</td><td>${fmt1(r.off)}</td><td>${fmt1(r.def)}</td><td>${Math.round(r.eloEnd)}</td></tr>`).join('')}</tbody>`;
 }
 
 /* ---------------- Elo by team ---------------- */
@@ -343,7 +388,7 @@ function eloGo(){go(`elo/${eTeams.join(',')}/${$('eFrom').value}-${$('eTo').valu
 function routeElo(p){
   if(p[0]!==undefined)eTeams=p[0].split(',').filter(x=>TG[x]).slice(0,3);
   if(p[1]){const [f,t]=p[1].split('-');$('eFrom').value=f;$('eTo').value=t}
-  $('chips').innerHTML=eTeams.map((t,i)=>`<span class="chip"><i style="background:${ECOL[i]}"></i>${esc(TM[t].nm)}<button data-id="${t}" aria-label="Remove ${esc(TM[t].nm)}">×</button></span>`).join('');
+  $('chips').innerHTML=eTeams.map((t,i)=>`<span class="chip"><i style="background:${ECOL[i]}"></i>${lg(t)}${esc(TM[t].nm)}<button data-id="${t}" aria-label="Remove ${esc(TM[t].nm)}">×</button></span>`).join('');
   drawElo();
 }
 function eloSeries(id,f,t){
@@ -389,9 +434,9 @@ function routeTeam(p){
   const ss=S.filter(r=>r.id===id);const sum=k=>ss.reduce((a,r)=>a+r[k],0);
   const titles=ss.filter(r=>r.champ),sb=C.filter(c=>c.lg==='SB'&&c.w===id).length,sba=C.filter(c=>c.lg==='SB'&&(c.w===id||c.l===id)).length;
   const best=ss.reduce((m,r)=>r.eloEnd>m.eloEnd?r:m);
-  $('hHead').innerHTML=`${esc(t.nm)}<small>${t.first}–${t.last}${t.names.length>1?' · also '+t.names.slice(0,-1).map(n=>esc(n[2])+' ('+n[0]+(n[1]>n[0]?'–'+n[1]:'')+')').join(', '):''}</small>`;
+  $('hHead').innerHTML=`${lgsrc(id)?`<img class="blogo" src="${lgsrc(id)}" alt="">`:''}<div>${esc(t.nm)}<small>${t.first}–${t.last}${t.names.length>1?' · also '+t.names.slice(0,-1).map(n=>esc(n[2])+' ('+n[0]+(n[1]>n[0]?'–'+n[1]:'')+')').join(', '):''}</small></div>`;
   $('hFacts').innerHTML=[[`${sum('w')}–${sum('l')}${sum('t')?'–'+sum('t'):''}`,'Regular season'],[`${sum('pw')}–${sum('pl')}`,'Playoffs'],[titles.length,'League titles'],[`${sb} of ${sba}`,'Super Bowls won'],[`${best.s} · ${Math.round(best.eloEnd)}`,'Best season by Elo'],[ss.filter(r=>r.pw+r.pl).length,'Playoff seasons']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
-  $('hTbl').innerHTML=`<thead><tr><th>Season</th><th class="l">Name</th><th>Lg</th><th>Record</th><th>PF</th><th>PA</th><th>Off</th><th>Def</th><th>Elo start</th><th>Elo end</th><th class="l">Finish</th></tr></thead><tbody>${[...ss].reverse().map(r=>`<tr data-y="${r.s}"><td>${r.s}</td><td class="l">${esc(r.nm)}</td><td>${r.lg}</td><td>${rec(r)}</td><td>${r.pf}</td><td>${r.pa}</td><td>${fmt1(r.off)}</td><td>${fmt1(r.def)}</td><td>${Math.round(r.eloStart)}</td><td class="${r.eloEnd>r.eloStart?'w':'lo'}">${Math.round(r.eloEnd)}</td><td class="l">${r.champ?'<span class="trophy">🏆</span> ':''}${r.res}</td></tr>`).join('')}</tbody>`;
+  $('hTbl').innerHTML=`<thead><tr><th>Season</th><th class="l">Name</th><th>Lg</th><th>Record</th><th>PF</th><th>PA</th><th>Off</th><th>Def</th><th>Elo start</th><th>Elo end</th><th class="l">Coach</th><th class="l">Finish</th></tr></thead><tbody>${[...ss].reverse().map(r=>`<tr data-y="${r.s}"><td>${r.s}</td><td class="l">${lg(id,r.s)}${esc(r.nm)}</td><td>${r.lg}</td><td>${rec(r)}</td><td>${r.pf}</td><td>${r.pa}</td><td>${fmt1(r.off)}</td><td>${fmt1(r.def)}</td><td>${Math.round(r.eloStart)}</td><td class="${r.eloEnd>r.eloStart?'w':'lo'}">${Math.round(r.eloEnd)}</td><td class="l">${coachLine(id,r.s)}</td><td class="l">${r.champ?'<span class="trophy">🏆</span> ':''}${r.res}</td></tr>`).join('')}</tbody>`;
 }
 
 /* ---------------- season ---------------- */
@@ -408,14 +453,14 @@ function routeSeason(p){
   let id=TG[p[0]]?p[0]:($('sTeam').value||'KC');$('sTeam').value=id;yearOptions($('sYear'),id);
   let y=+p[1];if(!SX[id+'|'+y])y=YRS[id][YRS[id].length-1];$('sYear').value=y;
   const r=SX[id+'|'+y],t=TM[id];document.documentElement.style.setProperty('--a',t.c1);
-  $('sHead').innerHTML=`${y} ${esc(r.nm)}<small>${r.lg}${r.res?' · '+r.res:''}${r.champ?' 🏆':''}</small>`;
+  $('sHead').innerHTML=`${lgsrc(id,y)?`<img class="blogo" src="${lgsrc(id,y)}" alt="">`:''}<div>${y} ${esc(r.nm)}<small>${r.lg}${coachLine(id,y)?' · Coach: '+coachLine(id,y):''}${r.res?' · '+r.res:''}${r.champ?' 🏆':''}</small></div>`;
   const rk=S.filter(x=>x.s===y).sort((a,b)=>b.eloEnd-a.eloEnd);
   $('sFacts').innerHTML=[[rec(r),'Regular season'],[r.pw+r.pl?`${r.pw}–${r.pl}`:'—','Playoffs'],[`${(r.pf/r.g).toFixed(1)} / ${(r.pa/r.g).toFixed(1)}`,'Points for / against per game'],[`${fmt1(r.off)} / ${fmt1(r.def)}`,'Offense / defense'],[`${Math.round(r.eloStart)} → ${Math.round(r.eloEnd)}`,'Elo, first game to last'],[`${rk.indexOf(r)+1} of ${rk.length}`,'Rank by end Elo']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
   const PO={w:'Wild card',d:'Divisional',c:y<1970?'Title game':'Conf. final',s:'Super Bowl'};
   $('sTbl').innerHTML=`<thead><tr><th>Date</th><th class="l">Opponent</th><th>Result</th><th>Win chance</th><th>Elo</th><th>Change</th></tr></thead><tbody>${TG[id].filter(i=>G[i][0]===y).map(i=>{const g=G[i],home=g[2]===id,opp=home?g[3]:g[2],my=home?g[4]:g[5],th=home?g[5]:g[4],p=home?g[12]:1-g[12],pre=home?g[8]:g[9],post=home?g[10]:g[11],res=my>th?'W':my<th?'L':'T';
-    return`<tr><td>${g[1].slice(5).replace('-','/')}</td><td class="l">${g[7]?'<b>'+PO[g[7]]+'</b> ':''}${g[6]?'vs':home?'':'at '}<a href="#season/${opp}/${y}">${esc(tname(opp,y))}</a>${g[6]?' (neutral)':''}</td><td class="${res==='W'?'w':res==='L'?'lo':''}">${res} ${my}–${th}</td><td>${pct(p)}</td><td>${Math.round(post)}</td><td>${fmt1(post-pre)}</td></tr>`}).join('')}</tbody>`;
+    return`<tr><td>${g[1].slice(5).replace('-','/')}</td><td class="l">${g[7]?'<b>'+PO[g[7]]+'</b> ':''}${g[6]?'vs ':home?'':'at '}${lg(opp,y)}<a href="#season/${opp}/${y}">${esc(tname(opp,y))}</a>${g[6]?' (neutral)':''}</td><td class="${res==='W'?'w':res==='L'?'lo':''}">${res} ${my}–${th}</td><td>${pct(p)}</td><td>${Math.round(post)}</td><td>${fmt1(post-pre)}</td></tr>`}).join('')}</tbody>`;
   $('stNote').textContent=`Every team that played in ${y}, by Elo after its last game. Tap a team for its season.`;
-  $('stTbl').innerHTML=`<thead><tr><th>#</th><th class="l">Team</th><th>Lg</th><th>Record</th><th>Off</th><th>Def</th><th>Elo</th><th class="l">Finish</th></tr></thead><tbody>${rk.map((x,i)=>`<tr data-id="${x.id}" class="${x.id===id?'sel':''}"><td>${i+1}</td><td class="l">${esc(x.nm)}</td><td>${x.lg}</td><td>${rec(x)}</td><td>${fmt1(x.off)}</td><td>${fmt1(x.def)}</td><td>${Math.round(x.eloEnd)}</td><td class="l">${x.champ?'🏆 ':''}${x.res}</td></tr>`).join('')}</tbody>`;
+  $('stTbl').innerHTML=`<thead><tr><th>#</th><th class="l">Team</th><th>Lg</th><th>Record</th><th>Off</th><th>Def</th><th>Elo</th><th class="l">Finish</th></tr></thead><tbody>${rk.map((x,i)=>`<tr data-id="${x.id}" class="${x.id===id?'sel':''}"><td>${i+1}</td><td class="l">${lg(x.id,y)}${esc(x.nm)}</td><td>${x.lg}</td><td>${rec(x)}</td><td>${fmt1(x.off)}</td><td>${fmt1(x.def)}</td><td>${Math.round(x.eloEnd)}</td><td class="l">${x.champ?'🏆 ':''}${x.res}</td></tr>`).join('')}</tbody>`;
 }
 
 /* ---------------- playoffs ---------------- */
@@ -427,9 +472,9 @@ function drawPO(){
   if(by==='elo')rows=rows.filter(c=>c.lg==='SB'||c.s<1966).sort((a,b)=>b.r.eloEnd-a.r.eloEnd);else rows=rows.reverse();
   $('poH').textContent=by==='elo'?'Champions ranked by Elo':'Every champion';
   const lgName=c=>c.lg==='SB'?`Super Bowl ${roman(c.n)}`:c.how==='standings'?'NFL (standings)':`${c.lg} title game`;
-  $('poTbl').innerHTML=`<thead><tr>${by==='elo'?'<th>#</th>':''}<th>Season</th><th class="l">Title</th><th class="l">Champion</th><th>Record</th><th class="l">Beat</th><th>Score</th><th>Elo</th></tr></thead><tbody>${rows.map((c,i)=>`<tr data-k="${c.w}|${c.s}">${by==='elo'?`<td>${i+1}</td>`:''}<td>${c.s}</td><td class="l">${lgName(c)}</td><td class="l"><span class="sw" style="background:${TM[c.w]?.c1||'#888'}"></span>${esc(tname(c.w,c.s))}</td><td>${rec(c.r)}${c.r.pw+c.r.pl?` (${c.r.pw}–${c.r.pl})`:''}</td><td class="l">${c.l?esc(tname(c.l,c.s)):'—'}</td><td>${c.sc||''}</td><td>${Math.round(c.r.eloEnd)}</td></tr>`).join('')}</tbody>`;
+  $('poTbl').innerHTML=`<thead><tr>${by==='elo'?'<th>#</th>':''}<th>Season</th><th class="l">Title</th><th class="l">Champion</th><th>Record</th><th class="l">Beat</th><th>Score</th><th>Elo</th></tr></thead><tbody>${rows.map((c,i)=>`<tr data-k="${c.w}|${c.s}">${by==='elo'?`<td>${i+1}</td>`:''}<td>${c.s}</td><td class="l">${lgName(c)}</td><td class="l">${lg(c.w,c.s)}${esc(tname(c.w,c.s))}</td><td>${rec(c.r)}${c.r.pw+c.r.pl?` (${c.r.pw}–${c.r.pl})`:''}</td><td class="l">${c.l?lg(c.l,c.s)+esc(tname(c.l,c.s)):'—'}</td><td>${c.sc||''}</td><td>${Math.round(c.r.eloEnd)}</td></tr>`).join('')}</tbody>`;
   const fr=T.filter(t=>t.active).map(t=>{const ss=S.filter(r=>r.id===t.id);return{t,pw:ss.reduce((a,r)=>a+r.pw,0),pl:ss.reduce((a,r)=>a+r.pl,0),app:ss.filter(r=>r.pw+r.pl).length,ti:ss.filter(r=>r.champ).length,sb:C.filter(c=>c.lg==='SB'&&c.w===t.id).length,sba:C.filter(c=>c.lg==='SB'&&(c.w===t.id||c.l===t.id)).length,last:Math.max(0,...ss.filter(r=>r.champ).map(r=>r.s))}}).sort((a,b)=>b.ti-a.ti||b.sb-a.sb||b.pw-a.pw);
-  $('frTbl').innerHTML=`<thead><tr><th>Franchise</th><th>Titles</th><th>Super Bowls</th><th>SB appearances</th><th>Playoff seasons</th><th>Playoff record</th><th>Last title</th></tr></thead><tbody>${fr.map(x=>`<tr data-id="${x.t.id}"><td><span class="sw" style="background:${x.t.c1}"></span>${esc(x.t.nm)}</td><td>${x.ti}</td><td>${x.sb}</td><td>${x.sba}</td><td>${x.app}</td><td>${x.pw}–${x.pl}</td><td>${x.last||'—'}</td></tr>`).join('')}</tbody>`;
+  $('frTbl').innerHTML=`<thead><tr><th>Franchise</th><th>Titles</th><th>Super Bowls</th><th>SB appearances</th><th>Playoff seasons</th><th>Playoff record</th><th>Last title</th></tr></thead><tbody>${fr.map(x=>`<tr data-id="${x.t.id}"><td>${lg(x.t.id)}${esc(x.t.nm)}</td><td>${x.ti}</td><td>${x.sb}</td><td>${x.sba}</td><td>${x.app}</td><td>${x.pw}–${x.pl}</td><td>${x.last||'—'}</td></tr>`).join('')}</tbody>`;
 }
 
 /* ---------------- upsets ---------------- */
@@ -446,7 +491,7 @@ function drawUp(){
   $('uNote').textContent=`${list.length.toLocaleString()} decided games${tm?' involving the '+TM[tm].nm:''}, ${f}–${t}${po?', playoffs only':''}. Ranked by the winner's pregame Elo win chance. Tap a row for the winner's season.`;
   const PO={w:'Wild card',d:'Divisional',c:'Title game',s:'Super Bowl'};
   $('uTbl').innerHTML=`<thead><tr><th>#</th><th>Date</th><th class="l">Winner</th><th class="l">Loser</th><th>Score</th><th>Winner's chance</th><th>Elo gap</th></tr></thead><tbody>${list.slice(0,100).map((u,i)=>{const g=u.g,we=u.wh?g[8]:g[9],le=u.wh?g[9]:g[8];
-    return`<tr data-k="${u.w}|${g[0]}"><td>${i+1}</td><td>${g[1]}</td><td class="l">${g[7]?'<b>'+PO[g[7]]+':</b> ':''}${esc(tname(u.w,g[0]))} <small style="color:var(--mute)">${Math.round(we)}</small></td><td class="l">${u.wh||g[6]?'vs ':'at '}${esc(tname(u.l,g[0]))}${g[6]?' (neutral)':''} <small style="color:var(--mute)">${Math.round(le)}</small></td><td>${u.ws}–${u.ls}</td><td>${pct(u.pw)}</td><td>${Math.round(le-we)}</td></tr>`}).join('')}</tbody>`;
+    return`<tr data-k="${u.w}|${g[0]}"><td>${i+1}</td><td>${g[1]}</td><td class="l">${g[7]?'<b>'+PO[g[7]]+':</b> ':''}${lg(u.w,g[0])}${esc(tname(u.w,g[0]))} <small style="color:var(--mute)">${Math.round(we)}</small></td><td class="l">${u.wh||g[6]?'vs ':'at '}${lg(u.l,g[0])}${esc(tname(u.l,g[0]))}${g[6]?' (neutral)':''} <small style="color:var(--mute)">${Math.round(le)}</small></td><td>${u.ws}–${u.ls}</td><td>${pct(u.pw)}</td><td>${Math.round(le-we)}</td></tr>`}).join('')}</tbody>`;
   drawUpChart();
 }
 function drawUpChart(){
@@ -460,6 +505,131 @@ function drawUpChart(){
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
   svg.onmousemove=e=>{const bb=svg.getBoundingClientRect(),mx=e.clientX-bb.left;const y=ys.reduce((m,v)=>Math.abs(X(v)-mx)<Math.abs(X(m)-mx)?v:m);const o=by[y],tip=$('utip');tip.hidden=false;tip.innerHTML=`<b>${y}</b>: underdogs won ${(o.u/o.n*100).toFixed(1)}% of ${o.n} games; Elo expected ${((1-o.e/o.n)*100).toFixed(1)}%`;tip.style.left=Math.min(X(y)+10,bb.width-290)+'px';tip.style.top='10px'};
   svg.onmouseleave=()=>$('utip').hidden=true;
+}
+
+/* ---------------- coaches ---------------- */
+let cSel=null,cSort='w',cDir=-1;
+const cIdx=k=>{const t=decodeURIComponent(k||'').replace(/_/g,' ');let i=CO.c.findIndex(c=>c[1]===t);if(i<0)i=CO.c.findIndex(c=>c[0]===t);return i};
+const games=c=>c[4]+c[5]+c[6];
+const wpct=c=>games(c)?(c[4]+c[6]/2)/games(c):0;
+const crec=c=>`${c[4]}–${c[5]}${c[6]?'–'+c[6]:''}`;
+const mainTeam=i=>{const st=CO.c[i][12];if(!st.length)return null;const n={};for(const [t,a,b] of st)n[t]=(n[t]||0)+b-a+1;return Object.entries(n).sort((p,q)=>q[1]-p[1])[0][0]};
+function setupCoach(){
+  const opts=CO.c.map((c,i)=>[c,i]).filter(([c])=>c[2]).sort((a,b)=>a[0][0].localeCompare(b[0][0]));
+  $('cList').innerHTML=opts.map(([c])=>`<option value="${esc(c[0])}">${c[2]}–${c[3]}</option>`).join('');
+  const pick=v=>{const i=CO.c.findIndex(c=>c[0].toLowerCase()===v.trim().toLowerCase());return i};
+  $('cIn').onchange=()=>{const i=pick($('cIn').value);if(i>=0)go('coach/'+ckey(i))};
+  $('cTree').onclick=()=>{if(cSel!=null)go('tree/'+ckey(cSel))};
+  $('cMin').onchange=drawCoachTable;
+  $('cAll').onclick=e=>{const th=e.target.closest('th[data-k]');if(th){const k=th.dataset.k;cDir=cSort===k?-cDir:(k==='nm'?1:-1);cSort=k;drawCoachTable();return}const tr=e.target.closest('tr[data-i]');if(tr)go('coach/'+ckey(+tr.dataset.i))};
+  $('cStops').onclick=e=>{const tr=e.target.closest('tr[data-k]');if(tr){const [t,y]=tr.dataset.k.split('|');go(`season/${t}/${y}`)}};
+}
+function routeCoach(p){
+  let i=cIdx(p[0]);if(i<0||!CO.c[i][2])i=cSel!=null?cSel:CO.c.findIndex(c=>c[0]==='Vince Lombardi');
+  cSel=i;const c=CO.c[i],mt=mainTeam(i);$('cIn').value=c[0];
+  if(mt)document.documentElement.style.setProperty('--a',TM[mt]?.c1||'#555');
+  const wk=c[1]?` · <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(c[1].replace(/ /g,'_'))}" style="color:#a9adb3" target="_blank" rel="noopener">Wikipedia</a>`:'';
+  $('cHead').innerHTML=`${mt&&lgsrc(mt)?`<img class="blogo" src="${lgsrc(mt)}" alt="">`:''}<div>${esc(c[0])}<small>Head coach ${c[2]}${c[3]>c[2]?'–'+c[3]:''} · ${[...new Set(c[12].map(s=>tname(s[0],s[2])))].map(esc).join(', ')}${wk}</small></div>`;
+  const rk=CO.c.filter(x=>games(x)>=48).sort((a,b)=>b[4]-a[4]).indexOf(c);
+  $('cFacts').innerHTML=[[crec(c),'Regular season'+(rk>=0?` · #${rk+1} in wins`:'')],[(wpct(c)*100).toFixed(1)+'%','Win %'],[`${c[7]}–${c[8]}`,'Playoffs'],[c[9],'League titles'],[c[10],'Super Bowls'],[Math.round(c[11]),'Avg Elo going in']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+  // stops: per team-season
+  const rows=[];for(const [t,a,b] of c[12])for(let y=a;y<=b;y++){const r=SX[t+'|'+y];if(!r)continue;const segs=CO.ts[t+'|'+y]||[];const mine=segs.filter(s=>s[0].includes(i)).reduce((n,s)=>n+s[1],0);const others=coachesOf(t,y).filter(x=>x!==i);rows.push(`<tr data-k="${t}|${y}"><td>${y}</td><td class="l">${lg(t,y)}${esc(r.nm)}</td><td>${rec(r)}${mine<r.g?` <small style="color:var(--mute)">(${mine} of ${r.g} games)</small>`:''}</td><td>${Math.round(r.eloEnd)}</td><td class="l">${r.champ?'🏆 ':''}${r.res}${others.length?` <small style="color:var(--mute)">with ${others.map(x=>esc(CO.c[x][0])).join(', ')}</small>`:''}</td></tr>`)}
+  $('cStops').innerHTML=`<thead><tr><th>Season</th><th class="l">Team</th><th>Record</th><th>Elo</th><th class="l">Finish</th></tr></thead><tbody>${rows.reverse().join('')}</tbody>`;
+  const edgeList=(es,side)=>{const by=new Map();for(const e of es){const k=e[side];if(!by.has(k))by.set(k,[]);by.get(k).push(e)}
+    return [...by.entries()].sort((a,b)=>Math.min(...a[1].map(e=>e[4]))-Math.min(...b[1].map(e=>e[4]))).map(([k,v])=>`<a href="#coach/${ckey(k)}" title="${esc(v.map(e=>`${tname(e[3],e[4])} ${e[4]}${e[5]>e[4]?'–'+e[5]:''}${e[6]?' ('+e[6]+')':''}${e[2]==='p'?' as a player':''}`).join('; '))}">${lg(v[0][3],v[0][4])}${esc(CO.c[k][0])} <small>${v.map(e=>`${e[2]==='p'?'player ':''}${e[4]}${e[5]>e[4]?'–'+String(e[5]).slice(2):''}`).join(', ')}</small>${CO.m[side===0?i:k]===(side===0?k:i)?' ★':''}</a>`).join('')||'<span class="note" style="margin:0">None found among the site’s head coaches.</span>'};
+  $('cMent').innerHTML=edgeList(CO.e.filter(e=>e[1]===i),0);
+  $('cProt').innerHTML=edgeList(CO.e.filter(e=>e[0]===i),1);
+  $('cNote').textContent='★ marks the main mentor link used in the family tree. Years are seasons spent on that head coach’s staff (or roster, “player”) before the protégé’s own first head job; hover for the job.';
+  drawCoachTable();
+}
+function drawCoachTable(){
+  const min=+$('cMin').value;
+  const val={nm:c=>c[0],y:c=>c[2],g:games,w:c=>c[4],p:wpct,pw:c=>c[7],ti:c=>c[9],sb:c=>c[10],elo:c=>c[11]};
+  const list=CO.c.map((c,i)=>[c,i]).filter(([c])=>c[2]&&games(c)>=min).sort((a,b)=>{const x=val[cSort](a[0]),y=val[cSort](b[0]);return (x<y?-1:x>y?1:0)*cDir||b[0][4]-a[0][4]});
+  const H=[['nm','Coach'],['y','Years'],['g','Games'],['w','Record'],['p','Win %'],['pw','Playoffs'],['ti','Titles'],['sb','SBs'],['elo','Avg Elo']];
+  $('cAll').innerHTML=`<thead><tr><th>#</th>${H.map(([k,n])=>`<th data-k="${k}" style="cursor:pointer${k==='nm'?';text-align:left':''}">${n}${cSort===k?(cDir<0?' ▼':' ▲'):''}</th>`).join('')}</tr></thead><tbody>${list.map(([c,i],n)=>{const mt=mainTeam(i);return`<tr data-i="${i}" class="${i===cSel?'sel':''}"><td>${n+1}</td><td class="l">${mt?lg(mt,c[3]):''}${esc(c[0])}</td><td>${c[2]}${c[3]>c[2]?'–'+c[3]:''}</td><td>${games(c)}</td><td>${crec(c)}</td><td>${(wpct(c)*100).toFixed(1)}</td><td>${c[7]}–${c[8]}</td><td>${c[9]||''}</td><td>${c[10]||''}</td><td>${Math.round(c[11])}</td></tr>`}).join('')}</tbody>`;
+}
+
+/* ---------------- coaching tree ---------------- */
+const FT={built:false,vb:null,pos:[],kids:[],fam:[],sel:-1,year:null,timer:null};
+const FCOL=['#257de0','#f47230','#00a888','#d28e05','#e24d8b','#0aac23','#7a5ce6','#c0392b','#16a2b8','#8a6d3b'];
+const BW=172,BH=30,COLW=184,YPX=40,Y0=1920;
+function setupTree(){
+  $('ftIn').onchange=()=>{const i=CO.c.findIndex(c=>c[0].toLowerCase()===$('ftIn').value.trim().toLowerCase());if(i>=0)go('tree/'+ckey(i))};
+  $('ftZ').onclick=e=>{const b=e.target.closest('button');if(!b)return;const z=b.dataset.z;if(z==='fit')ftFit();else ftZoom(z==='+'?0.7:1/0.7)};
+  $('ftYr').max=M.lastSeason;
+  $('ftYr').oninput=()=>{ftStop();ftYear(+$('ftYr').value)};
+  $('ftYB').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.y==='all'){ftStop();ftYear(null)}else{if(FT.timer){ftStop();return}let y=FT.year==null||FT.year>=M.lastSeason?1920:FT.year;b.textContent='❚❚ Pause';FT.timer=setInterval(()=>{ftYear(y);$('ftYr').value=y;if(++y>M.lastSeason)ftStop()},350)}};
+  $('ftBig').onclick=e=>{const tr=e.target.closest('tr[data-i]');if(tr)go('tree/'+ckey(+tr.dataset.i))};
+}
+function ftStop(){if(FT.timer)clearInterval(FT.timer);FT.timer=null;$('ftYB').querySelector('[data-y=play]').textContent='▶ Play'}
+function buildTree(){
+  const n=CO.c.length,act=i=>CO.c[i][2]>0,kids=FT.kids=Array.from({length:n},()=>[]);
+  for(let i=0;i<n;i++){const m=CO.m[i];if(m>=0&&act(i)&&act(m))kids[m].push(i)}
+  kids.forEach(k=>k.sort((a,b)=>CO.c[a][2]-CO.c[b][2]||a-b));
+  const size=new Array(n).fill(0),sz=i=>size[i]=1+kids[i].reduce((s,k)=>s+sz(k),0);
+  const roots=[...Array(n).keys()].filter(i=>act(i)&&(CO.m[i]<0||!act(CO.m[i])));roots.forEach(sz);
+  const fams=roots.filter(r=>size[r]>1).sort((a,b)=>CO.c[a][2]-CO.c[b][2]),single=roots.filter(r=>size[r]===1).sort((a,b)=>CO.c[a][2]-CO.c[b][2]);
+  const big=[...fams].sort((a,b)=>size[b]-size[a]).slice(0,10);
+  const cols=[];let base=0;const pos=FT.pos=new Array(n);
+  const free=(c,y)=>!(cols[c]&&cols[c].has(y));
+  const place=(i,minC,f)=>{const y=CO.c[i][2];let c=minC;while(!free(c,y))c++;(cols[c]=cols[c]||new Set).add(y);pos[i]={c,y,f};let mx=c;for(const k of kids[i])mx=Math.max(mx,place(k,c,f));return mx};
+  for(const r of fams){const f=big.indexOf(r);const mx=place(r,base,f);base=mx+1}
+  base+=1;const sBase=base;for(const r of single)place(r,sBase,-1);
+  FT.ncol=cols.length;FT.fam=big;FT.size=size;FT.roots=roots;
+  const X=c=>c*COLW+60,Y=y=>(y-Y0)*YPX+30;
+  let s='<g class="yl">';for(let y=1920;y<=M.lastSeason;y+=5){s+=`<line x1="0" x2="${FT.ncol*COLW+80}" y1="${Y(y)-6}" y2="${Y(y)-6}"/>`;for(let c=0;c<FT.ncol;c+=12)s+=`<text x="${X(c)-50}" y="${Y(y)+12}">${y}</text>`}s+='</g>';
+  s+=`<text x="${X(sBase)}" y="14" style="fill:var(--mute);font:600 14px Barlow">No mentor found among the site’s head coaches →</text>`;
+  let ed='';for(let i=0;i<n;i++){if(!pos[i])continue;for(const k of kids[i]){const a=pos[i],b=pos[k],x1=X(a.c)+BW/2,y1=Y(a.y)+BH,x2=X(b.c)+BW/2,y2=Y(b.y),my=y2-10;ed+=`<path class="fe" data-a="${i}" data-b="${k}" d="M${x1} ${y1}V${my}H${x2}V${y2}"/>`}}
+  let nd='';for(let i=0;i<n;i++){const p=pos[i];if(!p)continue;const mt=mainTeam(i),src=mt?lgsrc(mt):'',col=p.f>=0?FCOL[p.f]:'var(--line)',c=CO.c[i];
+    nd+=`<g class="fn" data-i="${i}" transform="translate(${X(p.c)},${Y(p.y)})"><rect width="${BW}" height="${BH}" rx="5"/><rect width="5" height="${BH}" rx="2" style="fill:${col};stroke:none"/>${src?`<image href="${src}" x="9" y="4" width="22" height="22"/>`:`<circle cx="20" cy="15" r="7" style="fill:${TM[mt]?.c1||'#888'}"/>`}<text x="36" y="19">${esc(c[0].length>17?c[0].slice(0,16)+'…':c[0])}${c[9]?' '+'★'.repeat(Math.min(c[9],6)):''}</text></g>`}
+  const svg=$('ftSvg');svg.innerHTML=s+`<g id="ftE">${ed}</g><g id="ftN">${nd}</g>`;
+  FT.W=FT.ncol*COLW+120;FT.H=Y(M.lastSeason)+60;
+  // interaction
+  let drag=null;const pts=new Map();
+  svg.onpointerdown=e=>{svg.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY,vb:{...FT.vb},moved:false,pinch:pts.size===2?dist2():0}};
+  const dist2=()=>{const v=[...pts.values()];return v.length<2?0:Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])};
+  svg.onpointermove=e=>{if(!drag){ftHover(e);return}pts.set(e.pointerId,[e.clientX,e.clientY]);const r=svg.getBoundingClientRect(),k=FT.vb.w/r.width;
+    if(pts.size===2&&drag.pinch){const d=dist2();if(d>0){ftZoom(drag.pinch/d*drag.vb.w/FT.vb.w,null,true);drag.pinch=d;drag.vb={...FT.vb}}return}
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;FT.vb.x=drag.vb.x-dx*k;FT.vb.y=drag.vb.y-dy*k;ftApply()};
+  svg.onpointerup=e=>{pts.delete(e.pointerId);if(drag&&!drag.moved){const g=e.target.closest('.fn');if(g)go('tree/'+ckey(+g.dataset.i))}if(!pts.size)drag=null};
+  svg.onpointerleave=()=>{$('ftTip').hidden=true};
+  svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();ftZoom(e.deltaY>0?1.15:1/1.15,[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height])},{passive:false});
+  // summary + biggest trees
+  const linked=CO.m.filter((m,i)=>m>=0&&CO.c[i][2]).length,act_n=CO.c.filter(c=>c[2]).length;
+  $('ftSum').textContent=`${act_n} head coaches since 1920; ${linked} hang under a mentor, in ${fams.length} families. The largest: ${big.slice(0,3).map(r=>`${CO.c[r][0]} (${size[r]})`).join(', ')}.`;
+  const desc=i=>{let s=[];const st=[...FT.kids[i]];while(st.length){const k=st.pop();s.push(k);st.push(...FT.kids[k])}return s};
+  const rows=[];for(let i=0;i<n;i++){if(!CO.c[i][2])continue;const direct=new Set(CO.e.filter(e=>e[0]===i).map(e=>e[1])).size;const d=desc(i);if(!direct&&!d.length)continue;rows.push({i,direct,all:d.length,ti:d.reduce((a,k)=>a+CO.c[k][9],0),sb:d.reduce((a,k)=>a+CO.c[k][10],0)})}
+  rows.sort((a,b)=>b.all-a.all||b.direct-a.direct);
+  $('ftBig').innerHTML=`<thead><tr><th>#</th><th class="l">Coach</th><th>Years</th><th>Direct protégés</th><th>Whole tree below</th><th>Tree's titles</th><th>Tree's Super Bowls</th></tr></thead><tbody>${rows.map((r,n)=>{const c=CO.c[r.i],mt=mainTeam(r.i);return`<tr data-i="${r.i}"><td>${n+1}</td><td class="l">${mt?lg(mt):''}${esc(c[0])}</td><td>${c[2]}–${c[3]}</td><td>${r.direct}</td><td>${r.all}</td><td>${r.ti}</td><td>${r.sb}</td></tr>`}).join('')}</tbody>`;
+  FT.built=true;ftFit();
+}
+function ftApply(){const v=FT.vb;$('ftSvg').setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`)}
+function ftAspect(){const r=$('ftSvg').getBoundingClientRect();return (r.height||600)/(r.width||1000)}
+function ftFit(){const a=ftAspect();let w=FT.W,h=w*a;if(h<FT.H){h=FT.H;w=h/a}FT.vb={x:(FT.W-w)/2,y:0,w,h};ftApply()}
+function ftZoom(f,at,raw){const v=FT.vb,[px,py]=at||[.5,.5];const w=Math.min(Math.max(v.w*f,400),FT.W*3),h=w*ftAspect();FT.vb={x:v.x+(v.w-w)*px,y:v.y+(v.h-h)*py,w,h};ftApply()}
+function ftCenter(i){const p=FT.pos[i];if(!p)return;const w=Math.min(FT.vb.w,950),h=w*ftAspect();FT.vb={x:p.c*COLW+60+BW/2-w/2,y:(p.y-Y0)*YPX+30-h/3,w,h};ftApply()}
+function ftHover(e){const g=e.target.closest('.fn'),tip=$('ftTip');if(!g){tip.hidden=true;return}const i=+g.dataset.i,c=CO.c[i],m=CO.m[i];
+  tip.hidden=false;tip.innerHTML=`<b>${esc(c[0])}</b><br>${[...new Set(c[12].map(s=>tname(s[0],s[2])))].map(esc).join(', ')}, ${c[2]}–${c[3]}<br>${crec(c)} · playoffs ${c[7]}–${c[8]}${c[9]?` · ${c[9]} title${c[9]>1?'s':''}`:''}${m>=0?`<br>Under ${esc(CO.c[m][0])}`:''}`;
+  const r=$('ftFig').getBoundingClientRect();tip.style.left=Math.min(e.clientX-r.left+14,r.width-290)+'px';tip.style.top=Math.max(0,e.clientY-r.top-70)+'px'}
+function ftYear(y){FT.year=y;const svg=$('ftSvg');for(const b of $('ftYB').children)b.setAttribute('aria-pressed',b.dataset.y==='all'&&y==null);
+  if(y==null){svg.classList.remove('dim');$('ftYo').textContent='all years';$('ftYn').textContent='';for(const g of svg.querySelectorAll('.fn.lit'))g.classList.remove('lit');return}
+  svg.classList.add('dim');let n=0;const lit=new Set();for(const g of svg.querySelectorAll('.fn')){const c=CO.c[+g.dataset.i];const on=c[12].some(([t,a,b])=>y>=a&&y<=b);g.classList.toggle('lit',on);if(on){n++;lit.add(+g.dataset.i)}}
+  $('ftYo').textContent=y;$('ftYn').textContent=`· ${n} head coaches lit`;
+  if(FT.sel<0&&n){const v=FT.vb,inView=[...lit].some(i=>{const p=FT.pos[i],x=p.c*COLW+60,yy=(p.y-Y0)*YPX+30;return x>v.x&&x<v.x+v.w&&yy>v.y&&yy<v.y+v.h});if(!inView&&v.w<FT.W*.9){const i=[...lit].sort((a,b)=>Math.abs(FT.pos[a].c*COLW-(v.x+v.w/2))-Math.abs(FT.pos[b].c*COLW-(v.x+v.w/2)))[0];const p=FT.pos[i];FT.vb.x=p.c*COLW+60-v.w/2;FT.vb.y=(p.y-Y0)*YPX-v.h/3;ftApply()}}}
+function routeTree(p){
+  if(!FT.built)buildTree();
+  const i=cIdx(p[0]),svg=$('ftSvg');
+  for(const g of svg.querySelectorAll('.fn.sel'))g.classList.remove('sel');for(const e of svg.querySelectorAll('.fe.path'))e.classList.remove('path');
+  FT.sel=i>=0&&FT.pos[i]?i:-1;
+  if(FT.sel<0){$('ftInfo').hidden=true;return}
+  const line=[];let k=i;while(k>=0&&FT.pos[k]){line.unshift(k);const m=CO.m[k];k=m>=0&&FT.pos[m]&&m!==k?m:-1;if(line.length>30)break}
+  for(let j=0;j<line.length;j++){svg.querySelector(`.fn[data-i="${line[j]}"]`)?.classList.add('sel');if(j)svg.querySelector(`.fe[data-a="${line[j-1]}"][data-b="${line[j]}"]`)?.classList.add('path')}
+  $('ftIn').value=CO.c[i][0];
+  $('ftIH').innerHTML=`${esc(CO.c[i][0])}’s line <a href="#coach/${ckey(i)}" style="font-size:16px;font-family:Barlow">coach page</a>`;
+  $('ftLine').innerHTML=line.map(x=>`<a href="#tree/${ckey(x)}">${mainTeam(x)?lg(mainTeam(x)):''}${esc(CO.c[x][0])} <small>${CO.c[x][2]}</small></a>`).join('<span style="align-self:center;color:var(--mute)">→</span>');
+  const kids=FT.kids[i];$('ftKids').innerHTML=kids.length?kids.map(x=>`<a href="#tree/${ckey(x)}">${mainTeam(x)?lg(mainTeam(x)):''}${esc(CO.c[x][0])} <small>${CO.c[x][2]}${FT.size[x]>1?' · tree of '+FT.size[x]:''}</small></a>`).join(''):'<span class="note" style="margin:0">None hang under him in the tree.</span>';
+  $('ftInfo').hidden=false;ftCenter(i);
 }
 </script>
 </body>
