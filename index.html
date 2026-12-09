@@ -110,13 +110,13 @@ footer{color:var(--mute);font-size:13px}
 @media(max-width:760px){.pick,.teams,.grid2{grid-template-columns:minmax(0,1fr)}.vs{padding:0;text-align:center}.tm.b{grid-template-columns:minmax(0,1fr) auto;text-align:left}.tm.b .sc{order:0}.facts,.facts.six{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.efig{height:320px}}
 </style>
 <script>/* bump DATA_V whenever a .json data file changes, so browsers fetch the new copy */
-const DATA_V='20261209d';</script>
+const DATA_V='20261209e';</script>
 </head>
 <body>
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1 id="h1">Any team, any season, one field</h1>
 <p class="lede" id="lede">Pick two NFL team-seasons from 1920 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1920, AFL and AAFC included.</p>
-<nav class="tabs" aria-label="Views"><a href="#sim">Head to head</a><a href="#elo">Elo by team</a><a href="#team">Team history</a><a href="#season">Season</a><a href="#coach">Coaches</a><a href="#tree">Coaching tree</a><a href="#playoffs">Playoffs &amp; Super Bowl</a><a href="#upsets">Upsets</a></nav>
+<nav class="tabs" aria-label="Views"><a href="#sim">Head to head</a><a href="#elo">Elo by team</a><a href="#team">Team history</a><a href="#season">Season</a><a href="#coach">Coaches</a><a href="#tree">Coaching tree</a><a href="#draft">Draft</a><a href="#playoffs">Playoffs &amp; Super Bowl</a><a href="#upsets">Upsets</a></nav>
 </div></header>
 
 <main class="band" style="padding-top:0" id="vSim"><div class="wrap">
@@ -209,6 +209,30 @@ const DATA_V='20261209d';</script>
 <div class="card" style="margin-top:20px"><h2 style="margin:0 0 4px">The biggest coaching trees</h2><p class="note" style="margin:0 0 8px">Every head coach with at least one protégé who became a head coach: direct protégés (any link), the whole family below him in the tree, and that family's titles. Tap a row to open his tree.</p><div class="scroll" style="max-height:560px;overflow-y:auto"><table class="click" id="ftBig"></table></div></div>
 </div></main>
 
+<main class="band" style="padding-top:0" id="vDraft" hidden><div class="wrap">
+<div class="ectl">
+  <div class="grow"><label for="dTeam">Drafted by</label><select id="dTeam"><option value="">Any team</option></select></div>
+  <div class="sm"><label for="dFrom">From</label><select id="dFrom"></select></div>
+  <div class="sm"><label for="dTo">To</label><select id="dTo"></select></div>
+  <div><label>Players</label><div class="seg" id="dHon"><button data-v="all" aria-pressed="true">Everyone drafted</button><button data-v="pb" aria-pressed="false">Pro Bowlers</button><button data-v="hof" aria-pressed="false">Hall of Famers</button></div></div>
+  <div><label>Rounds</label><div class="seg" id="dRd"><button data-v="all" aria-pressed="true">All</button><button data-v="1" aria-pressed="false">1st round</button><button data-v="late" aria-pressed="false">Day 3 (4th+)</button></div></div>
+</div>
+<div style="margin-top:12px"><label>Position</label><div class="seg" id="dPos" style="flex-wrap:wrap"><button data-v="" aria-pressed="true">All</button><button data-v="QB">QB</button><button data-v="RB">RB</button><button data-v="WR">WR</button><button data-v="TE">TE</button><button data-v="OL">OL</button><button data-v="DL">DL</button><button data-v="LB">LB</button><button data-v="DB">DB</button><button data-v="K/P">K/P</button></div></div>
+<section class="board" style="margin-top:16px"><div class="facts six" id="dFacts"></div></section>
+<div class="card" style="margin-top:20px"><h2 id="dMapH">Where every draft pick played college football</h2>
+<p class="note" style="margin:0 0 8px" id="dMapNote"></p>
+<div class="fig" id="dMapFig" style="min-height:0;aspect-ratio:975/610"><svg id="dMap" viewBox="0 0 975 610" role="img" aria-label="Map of colleges, sized by draft picks"></svg><div class="tip" id="dTip" hidden></div></div>
+<p class="note">One circle per college, sized by its picks under the filters above; gold rings hold a Hall of Famer. Tap a college to list its players. Colleges outside the 50 states are counted but not drawn. College locations are each university’s Wikipedia coordinates. Base map: U.S. Census via us-atlas.</p></div>
+<div class="grid2" style="margin-top:20px">
+ <div class="card"><h2>By position</h2><p class="note" style="margin:0 0 8px">Picks under the filters above, by position group (ends of the two-way era count as receivers, backs as running backs). Tap a row to filter.</p><div class="scroll"><table class="click" id="dPosT"></table></div></div>
+ <div class="card"><h2>Colleges</h2><p class="note" style="margin:0 0 8px">Most picks under the filters above. Tap a college to list its players.</p><div class="scroll" style="max-height:420px;overflow-y:auto"><table class="click" id="dColT"></table></div></div>
+</div>
+<div class="card" style="margin-top:20px"><div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end"><h2 style="margin:0" id="dListH">Picks</h2><div><label>Sort</label><div class="seg" id="dSort"><button data-v="pos" aria-pressed="true">By position</button><button data-v="pick" aria-pressed="false">By draft and pick</button><button data-v="col" aria-pressed="false">By college</button></div></div></div>
+<p class="note" style="margin:6px 0 8px" id="dListNote"></p><div class="scroll" style="max-height:640px;overflow-y:auto"><table id="dList"></table></div><div style="margin-top:8px"><button id="dMore" hidden>Show more</button></div></div>
+<div class="card" style="margin-top:20px"><h2>Best draft classes</h2><p class="note" style="margin:0 0 8px">Each team’s draft class by Hall of Famers, then Pro Bowlers, within the seasons and team above. Tap a class to list it.</p><div class="scroll" style="max-height:480px;overflow-y:auto"><table class="click" id="dBest"></table></div></div>
+<p class="note">Every pick of every NFL draft from 1936 and every AFL draft from 1960 to 1966, from Wikipedia’s yearly draft articles (CC BY-SA). Pro Bowlers (and AFL All-Stars) are as each article marks them; Hall of Famers are matched to Wikipedia’s list of Pro Football Hall of Fame inductees. From 1960 to 1966 the two leagues often drafted the same player; both picks are listed.</p>
+</div></main>
+
 <main class="band" style="padding-top:0" id="vPO" hidden><div class="wrap">
 <div class="ectl"><div><label>Show</label><div class="seg" id="poSort"><button data-v="year" aria-pressed="true">By season</button><button data-v="elo" aria-pressed="false">Champions ranked by Elo</button></div></div></div>
 <div class="card" style="margin-top:16px"><h2 id="poH">Every champion</h2><p class="note" style="margin:0 0 8px">NFL champions 1920–31 by standings; title games from 1932 (AAFC 1946–49 and AFL 1960–69 apart); one champion, the Super Bowl winner, from 1966. Tap a row for the champion's season.</p><div class="scroll" style="max-height:640px;overflow-y:auto"><table class="click" id="poTbl"></table></div></div>
@@ -227,7 +251,7 @@ const DATA_V='20261209d';</script>
 </div></main>
 
 <footer class="band"><div class="wrap">
-<p>Game results: 1920–2022 from FiveThirtyEight's <a href="https://github.com/fivethirtyeight/data/tree/master/nfl-elo">NFL Elo data</a> (CC BY 4.0), 2023 on from <a href="https://github.com/nflverse/nflverse-data">nflverse</a>'s schedules (CC BY 4.0). Team names by season, head coaches and coaching careers from Wikipedia (CC BY-SA). Team logos are trademarks of their teams, shown for identification. Elo, points ratings and simulations computed for this page. Not affiliated with the NFL. A companion to the <a href="https://zachzc3.github.io/cfb-cross-era-sim/">Cross-Era College Football Simulator</a>.</p>
+<p>Game results: 1920–2022 from FiveThirtyEight's <a href="https://github.com/fivethirtyeight/data/tree/master/nfl-elo">NFL Elo data</a> (CC BY 4.0), 2023 on from <a href="https://github.com/nflverse/nflverse-data">nflverse</a>'s schedules (CC BY 4.0). Team names by season, head coaches and coaching careers from Wikipedia (CC BY-SA). Draft picks from Wikipedia's yearly draft articles (CC BY-SA). Base map: U.S. Census via us-atlas. Team logos are trademarks of their teams, shown for identification. Elo, points ratings and simulations computed for this page. Not affiliated with the NFL. A companion to the <a href="https://zachzc3.github.io/cfb-cross-era-sim/">Cross-Era College Football Simulator</a>.</p>
 </div></footer>
 
 <script>
@@ -267,14 +291,15 @@ function setSeg(id,v){for(const x of $(id).children)x.setAttribute('aria-pressed
 function rangeOptions(a,b,from,to){const ys=[];for(let y=M.firstSeason;y<=M.lastSeason;y++)ys.push(y);for(const s of [a,b])s.innerHTML=ys.map(y=>`<option>${y}</option>`).join('');a.value=from;b.value=to}
 
 /* ---------------- routing ---------------- */
-const VIEWS={sim:'vSim',elo:'vElo',team:'vTeam',season:'vSeason',coach:'vCoach',tree:'vTree',playoffs:'vPO',upsets:'vUp'};
-const H1={sim:'Any team, any season, one field',elo:'Elo by team, every game since 1920',team:'Team history',season:'One season, game by game',coach:'Head coaches',tree:'The coaching tree',playoffs:'Playoffs & Super Bowl',upsets:'Biggest upsets'};
+const VIEWS={sim:'vSim',elo:'vElo',team:'vTeam',season:'vSeason',coach:'vCoach',tree:'vTree',draft:'vDraft',playoffs:'vPO',upsets:'vUp'};
+const H1={sim:'Any team, any season, one field',elo:'Elo by team, every game since 1920',team:'Team history',season:'One season, game by game',coach:'Head coaches',tree:'The coaching tree',draft:'The draft',playoffs:'Playoffs & Super Bowl',upsets:'Biggest upsets'};
 const LEDE={sim:'Pick two NFL team-seasons from 1920 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1920, AFL and AAFC included.',
 elo:'Up to three franchises, game by game, from their first season to the latest one.',
 team:'Every season a franchise has played, under every name it has had.',
 season:'Every game of one team-season, with the pregame Elo odds, and where it finished among the league.',
 coach:'Every head coach since 1920: his record, his teams’ Elo, his titles, and who he learned under.',
 tree:'Who coached under whom: 541 head coaches in one family tree, back to the 1920s.',
+draft:'Every pick since the first draft in 1936, mapped by college, by position, and by who became a Pro Bowler or a Hall of Famer.',
 playoffs:'Every league champion since 1920, every Super Bowl, and how each franchise has done in January.',
 upsets:'The games Elo was surest about, and got wrong.'};
 function route(){
@@ -282,13 +307,13 @@ function route(){
   for(const [k,id] of Object.entries(VIEWS))$(id).hidden=k!==v;
   for(const a of document.querySelectorAll('.tabs a'))a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   $('h1').textContent=H1[v];$('lede').textContent=LEDE[v];
-  ({sim:routeSim,elo:routeElo,team:routeTeam,season:routeSeason,coach:routeCoach,tree:routeTree,playoffs:drawPO,upsets:drawUp})[v](parts.slice(1));
+  ({sim:routeSim,elo:routeElo,team:routeTeam,season:routeSeason,coach:routeCoach,tree:routeTree,draft:routeDraft,playoffs:drawPO,upsets:drawUp})[v](parts.slice(1));
 }
 function go(h){if(location.hash==='#'+h)route();else location.hash=h}
 function init(){
   $('mK').textContent=`K = ${M.K} and ${M.HFA} Elo of home field`;$('mPer').textContent=M.perElo.toFixed(3);$('mSd').textContent=M.sd.toFixed(1);
   $('thru').textContent=`Data runs through games of ${new Date(M.lastDate+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}.`;
-  setupSim();setupElo();setupTeam();setupSeason();setupCoach();setupTree();setupPO();setupUp();
+  setupSim();setupElo();setupTeam();setupSeason();setupCoach();setupTree();setupDraft();setupPO();setupUp();
   addEventListener('hashchange',route);route();
   addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{if(!$('vElo').hidden)drawElo();if(!$('vSim').hidden&&lastSim)drawHist(lastSim);if(!$('vUp').hidden)drawUpChart()},150)});
 }
@@ -630,6 +655,82 @@ function routeTree(p){
   $('ftLine').innerHTML=line.map(x=>`<a href="#tree/${ckey(x)}">${mainTeam(x)?lg(mainTeam(x)):''}${esc(CO.c[x][0])} <small>${CO.c[x][2]}</small></a>`).join('<span style="align-self:center;color:var(--mute)">→</span>');
   const kids=FT.kids[i];$('ftKids').innerHTML=kids.length?kids.map(x=>`<a href="#tree/${ckey(x)}">${mainTeam(x)?lg(mainTeam(x)):''}${esc(CO.c[x][0])} <small>${CO.c[x][2]}${FT.size[x]>1?' · tree of '+FT.size[x]:''}</small></a>`).join(''):'<span class="note" style="margin:0">None hang under him in the tree.</span>';
   $('ftInfo').hidden=false;ftCenter(i);
+}
+
+/* ---------------- draft ---------------- */
+const DR={d:null,geo:null,col:-1,lim:300,cls:null};
+const POSG=['QB','RB','WR','TE','OL','DL','LB','DB','K/P'];
+const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+function setupDraft(){
+  teamOptions($('dTeam'));rangeOptions($('dFrom'),$('dTo'),1936,M.lastSeason);
+  for(const id of ['dTeam','dFrom','dTo'])$(id).onchange=()=>{DR.col=-1;DR.cls=null;drawDraft()};
+  for(const id of ['dHon','dRd','dPos','dSort'])seg(id,()=>{DR.lim=300;drawDraft()});
+  $('dMore').onclick=()=>{DR.lim+=500;drawDraft(true)};
+  $('dPosT').onclick=e=>{const tr=e.target.closest('tr[data-g]');if(tr){setSeg('dPos',tr.dataset.g);drawDraft()}};
+  $('dColT').onclick=e=>{const tr=e.target.closest('tr[data-c]');if(tr)pickCollege(+tr.dataset.c)};
+  $('dBest').onclick=e=>{const tr=e.target.closest('tr[data-k]');if(tr){DR.cls=tr.dataset.k;DR.col=-1;drawDraft();$('dListH').scrollIntoView({behavior:'smooth'})}};
+  $('dList').onclick=e=>{const a=e.target.closest('[data-c]');if(a){e.preventDefault();pickCollege(+a.dataset.c)}};
+}
+function pickCollege(c){DR.col=DR.col===c?-1:c;DR.cls=null;DR.lim=300;drawDraft();$('dListH').scrollIntoView({behavior:'smooth'})}
+async function routeDraft(p){
+  if(!DR.d){$('dMapNote').textContent='Loading every draft pick…';
+    try{const [d,st]=await Promise.all([J('draft.json'),J('states.json'),window.topojson?0:loadScript('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js'),window.d3?0:loadScript('https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js')]);DR.d=d;DR.geo=st}
+    catch(e){$('dMapNote').textContent='Could not load the draft data: '+e.message;console.error(e);return}
+    const proj=d3.geoAlbersUsa().scale(1300).translate([487.5,305]);DR.xy=DR.d.c.map(c=>proj([c[2],c[1]]));
+    const states=topojson.feature(DR.geo,DR.geo.objects.states);
+    const pth=d3.geoPath(proj);$('dMap').innerHTML=`<g>${states.features.filter(f=>pth(f)).map(f=>`<path d="${pth(f)}" fill="var(--bg)" stroke="var(--line)" stroke-width=".8"/>`).join('')}</g><g id="dDots"></g>`;
+  }
+  if(p[0]&&TM[p[0]])$('dTeam').value=p[0];
+  drawDraft();
+}
+function draftFilter(skipPos){
+  const f=+$('dFrom').value,t=+$('dTo').value,tm=$('dTeam').value,hon=segv('dHon'),rd=segv('dRd'),pos=segv('dPos');
+  return DR.d.p.filter(p=>p[1]>=f&&p[1]<=t&&(!tm||p[4]===tm)&&(hon==='all'||(hon==='pb'?p[10]&1:p[10]&2))&&(rd==='all'||(rd==='1'?p[2]===1:p[2]>=4))&&(skipPos||!pos||p[8]===pos));
+}
+function drawDraft(more){
+  if(!DR.d)return;
+  const all=draftFilter(false),noPos=draftFilter(true),C=DR.d.c,hon=segv('dHon'),pos=segv('dPos');
+  const tm=$('dTeam').value,f=+$('dFrom').value,t=+$('dTo').value;
+  // facts
+  const hofN=all.filter(p=>p[10]&2).length,pbN=all.filter(p=>p[10]&1).length,cols=new Set(all.filter(p=>p[9]>=0).map(p=>p[9]));
+  $('dFacts').innerHTML=[[all.length.toLocaleString(),'Picks'],[pbN.toLocaleString(),'Pro Bowlers'],[hofN,'Hall of Famers'],[cols.size,'Colleges'],[all.length?(pbN/all.length*100).toFixed(1)+'%':'—','Became Pro Bowlers'],[`${f}–${t}`,tm?TM[tm].nm:'Every team']].map(([b,s])=>`<div><b>${b}</b><span>${esc(String(s))}</span></div>`).join('');
+  // map
+  const by=new Map();for(const p of all){if(p[9]<0)continue;const o=by.get(p[9])||{n:0,h:0,pb:0,top:[]};o.n++;if(p[10]&2)o.h++;if(p[10]&1)o.pb++;by.set(p[9],o)}
+  const mx=Math.max(1,...[...by.values()].map(o=>o.n)),r=n=>2+Math.sqrt(n/mx)*20;
+  const dots=[...by.entries()].filter(([c])=>DR.xy[c]).sort((a,b)=>b[1].n-a[1].n);
+  $('dDots').innerHTML=dots.map(([c,o])=>{const [x,y]=DR.xy[c];return`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r(o.n).toFixed(1)}" data-c="${c}" fill="${c===DR.col?'var(--acc)':'color-mix(in srgb,var(--c1) 55%,transparent)'}" stroke="${o.h?'#c9a227':'var(--card)'}" stroke-width="${o.h?2.5:.8}" style="cursor:pointer"/>`}).join('');
+  const off=[...by.keys()].filter(c=>!DR.xy[c]).reduce((a,c)=>a+by.get(c).n,0);
+  $('dMapNote').textContent=`${dots.length} colleges on the map${off?`, ${off} picks from colleges off it`:''}${all.filter(p=>p[9]<0).length?`, ${all.filter(p=>p[9]<0).length} picks with no college found`:''}.${hon!=='all'?' Showing '+(hon==='hof'?'Hall of Famers':'Pro Bowlers')+' only.':''}${pos?' '+pos+' only.':''}`;
+  const svg=$('dMap');
+  svg.onmousemove=e=>{const c=e.target.closest('circle'),tip=$('dTip');if(!c){tip.hidden=true;return}const ci=+c.dataset.c,o=by.get(ci);const best=all.filter(p=>p[9]===ci).sort((a,b)=>b[10]-a[10]||(a[3]||999)-(b[3]||999)).slice(0,4);
+    tip.hidden=false;tip.innerHTML=`<b>${esc(C[ci][0])}</b><br>${o.n} pick${o.n>1?'s':''} · ${o.pb} Pro Bowler${o.pb===1?'':'s'} · ${o.h} Hall of Famer${o.h===1?'':'s'}<br><small>${best.map(p=>`${esc(p[5])} (${p[1]}${p[10]&2?', HOF':''})`).join('<br>')}</small>`;
+    const bb=$('dMapFig').getBoundingClientRect();tip.style.left=Math.min(e.clientX-bb.left+12,bb.width-290)+'px';tip.style.top=Math.max(0,e.clientY-bb.top-90)+'px'};
+  svg.onmouseleave=()=>$('dTip').hidden=true;
+  svg.onclick=e=>{const c=e.target.closest('circle');if(c)pickCollege(+c.dataset.c)};
+  // positions
+  const pc={};for(const p of noPos)(pc[p[8]||'?']=pc[p[8]||'?']||{n:0,pb:0,h:0,r1:0}),pc[p[8]||'?'].n++,p[10]&1&&pc[p[8]||'?'].pb++,p[10]&2&&pc[p[8]||'?'].h++,p[2]===1&&pc[p[8]||'?'].r1++;
+  $('dPosT').innerHTML=`<thead><tr><th>Position</th><th>Picks</th><th>1st round</th><th>Pro Bowlers</th><th>Hall of Famers</th><th>Pro Bowl rate</th></tr></thead><tbody>${POSG.filter(g=>pc[g]).map(g=>`<tr data-g="${g}" class="${g===pos?'sel':''}"><td>${g}</td><td>${pc[g].n.toLocaleString()}</td><td>${pc[g].r1}</td><td>${pc[g].pb}</td><td>${pc[g].h}</td><td>${(pc[g].pb/pc[g].n*100).toFixed(1)}%</td></tr>`).join('')}</tbody>`;
+  // colleges
+  const cs=[...by.entries()].sort((a,b)=>b[1].n-a[1].n||b[1].h-a[1].h).slice(0,100);
+  $('dColT').innerHTML=`<thead><tr><th>#</th><th class="l">College</th><th>Picks</th><th>Pro Bowlers</th><th>HOF</th></tr></thead><tbody>${cs.map(([c,o],i)=>`<tr data-c="${c}" class="${c===DR.col?'sel':''}"><td>${i+1}</td><td class="l">${esc(C[c][0])}</td><td>${o.n}</td><td>${o.pb}</td><td>${o.h}</td></tr>`).join('')}</tbody>`;
+  // list
+  let list=all;let head='Picks';
+  if(DR.col>=0){list=list.filter(p=>p[9]===DR.col);head=`${C[DR.col][0]}: ${list.length} pick${list.length===1?'':'s'}`}
+  if(DR.cls){const [tid,y]=DR.cls.split('|');list=DR.d.p.filter(p=>p[4]===tid&&p[1]===+y);head=`${y} ${tname(tid,+y)} draft class`}
+  const srt=segv('dSort'),gi=g=>{const i=POSG.indexOf(g);return i<0?99:i};
+  list=[...list].sort(srt==='pos'?(a,b)=>gi(a[8])-gi(b[8])||b[10]-a[10]||a[1]-b[1]||(a[3]||999)-(b[3]||999):srt==='col'?(a,b)=>(C[a[9]]?.[0]||'~').localeCompare(C[b[9]]?.[0]||'~')||a[1]-b[1]:(a,b)=>a[1]-b[1]||(a[3]||999)-(b[3]||999));
+  $('dListH').textContent=head;
+  $('dListNote').innerHTML=`${list.length.toLocaleString()} players${list.length>DR.lim?`, first ${DR.lim} shown`:''}. ★ Pro Bowler, 🏆 Hall of Famer.${DR.col>=0||DR.cls?' <a href="#" id="dClear">Show all picks again</a>':''}`;
+  const clr=$('dClear');if(clr)clr.onclick=e=>{e.preventDefault();DR.col=-1;DR.cls=null;drawDraft()};
+  let lastG=null;
+  $('dList').innerHTML=`<thead><tr><th>Draft</th><th>Rd</th><th>Pick</th><th class="l">Player</th><th class="l">Pos</th><th class="l">College</th><th class="l">Team</th></tr></thead><tbody>${list.slice(0,DR.lim).map(p=>{let sep='';if(srt==='pos'&&p[8]!==lastG){lastG=p[8];sep=`<tr><td colspan="7" class="l" style="font:600 18px 'Barlow Condensed';padding-top:14px">${p[8]||'Other'}</td></tr>`}
+    const nm=p[6]?`<a href="https://en.wikipedia.org/wiki/${encodeURIComponent(p[6].replace(/ /g,'_'))}" target="_blank" rel="noopener">${esc(p[5])}</a>`:esc(p[5]);
+    return sep+`<tr><td>${p[1]}${p[0]==='AFL'?' AFL':''}</td><td>${p[2]??''}</td><td>${p[3]??''}</td><td class="l">${nm}${p[10]&2?' 🏆':p[10]&1?' ★':''}</td><td class="l">${esc(p[7])}</td><td class="l">${p[9]>=0?`<a href="#" data-c="${p[9]}">${esc(C[p[9]][0])}</a>`:''}</td><td class="l">${p[4]?lg(p[4],p[1])+esc(tname(p[4],p[1])):''}</td></tr>`}).join('')}</tbody>`;
+  $('dMore').hidden=list.length<=DR.lim;
+  // best classes
+  const cl=new Map();for(const p of DR.d.p){if(p[1]<f||p[1]>t||!p[4]||(tm&&p[4]!==tm))continue;const k=p[4]+'|'+p[1];const o=cl.get(k)||{n:0,pb:0,h:0,names:[]};o.n++;if(p[10]&1)o.pb++;if(p[10]&2){o.h++;o.names.push(p[5])}cl.set(k,o)}
+  const bc=[...cl.entries()].filter(([,o])=>o.pb).sort((a,b)=>b[1].h-a[1].h||b[1].pb-a[1].pb).slice(0,60);
+  $('dBest').innerHTML=`<thead><tr><th>#</th><th class="l">Class</th><th>Picks</th><th>Pro Bowlers</th><th>Hall of Famers</th><th class="l">Hall of Famers</th></tr></thead><tbody>${bc.map(([k,o],i)=>{const [id,y]=k.split('|');return`<tr data-k="${k}" class="${k===DR.cls?'sel':''}"><td>${i+1}</td><td class="l">${lg(id,+y)}${y} ${esc(tname(id,+y))}</td><td>${o.n}</td><td>${o.pb}</td><td>${o.h}</td><td class="l">${o.names.map(esc).join(', ')}</td></tr>`}).join('')}</tbody>`;
 }
 </script>
 </body>
