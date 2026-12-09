@@ -110,13 +110,13 @@ footer{color:var(--mute);font-size:13px}
 @media(max-width:760px){.pick,.teams,.grid2{grid-template-columns:minmax(0,1fr)}.vs{padding:0;text-align:center}.tm.b{grid-template-columns:minmax(0,1fr) auto;text-align:left}.tm.b .sc{order:0}.facts,.facts.six{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.efig{height:320px}}
 </style>
 <script>/* bump DATA_V whenever a .json data file changes, so browsers fetch the new copy */
-const DATA_V='20261209e';</script>
+const DATA_V='20261209f';</script>
 </head>
 <body>
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1 id="h1">Any team, any season, one field</h1>
 <p class="lede" id="lede">Pick two NFL team-seasons from 1920 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1920, AFL and AAFC included.</p>
-<nav class="tabs" aria-label="Views"><a href="#sim">Head to head</a><a href="#elo">Elo by team</a><a href="#team">Team history</a><a href="#season">Season</a><a href="#coach">Coaches</a><a href="#tree">Coaching tree</a><a href="#draft">Draft</a><a href="#playoffs">Playoffs &amp; Super Bowl</a><a href="#upsets">Upsets</a></nav>
+<nav class="tabs" aria-label="Views"><a href="#sim">Head to head</a><a href="#elo">Elo by team</a><a href="#team">Team history</a><a href="#season">Season</a><a href="#coach">Coaches</a><a href="#tree">Coaching tree</a><a href="#draft">Draft</a><a href="#stadiums">Stadiums</a><a href="#playoffs">Playoffs &amp; Super Bowl</a><a href="#upsets">Upsets</a></nav>
 </div></header>
 
 <main class="band" style="padding-top:0" id="vSim"><div class="wrap">
@@ -233,6 +233,31 @@ const DATA_V='20261209e';</script>
 <p class="note">Every pick of every NFL draft from 1936 and every AFL draft from 1960 to 1966, from Wikipedia’s yearly draft articles (CC BY-SA). Pro Bowlers (and AFL All-Stars) are as each article marks them; Hall of Famers are matched to Wikipedia’s list of Pro Football Hall of Fame inductees. From 1960 to 1966 the two leagues often drafted the same player; both picks are listed.</p>
 </div></main>
 
+<main class="band" style="padding-top:0" id="vStad" hidden><div class="wrap">
+<div class="ectl">
+  <div class="grow"><label for="stTeam">Home team</label><select id="stTeam"><option value="">Every team</option></select></div>
+  <div class="sm"><label for="stFrom">From</label><select id="stFrom"></select></div>
+  <div class="sm"><label for="stTo">To</label><select id="stTo"></select></div>
+  <div><label>Roof</label><div class="seg" id="stRoof"><button data-v="" aria-pressed="true">All</button><button data-v="Open" aria-pressed="false">Open air</button><button data-v="Dome" aria-pressed="false">Dome</button><button data-v="Retractable" aria-pressed="false">Retractable</button></div></div>
+  <div><label>Games</label><div class="seg" id="stPo"><button data-v="all" aria-pressed="true">All</button><button data-v="reg" aria-pressed="false">Regular season</button><button data-v="po" aria-pressed="false">Playoffs</button></div></div>
+</div>
+<section class="board" style="margin-top:16px"><div class="facts six" id="stFacts"></div></section>
+<div class="card" style="margin-top:20px"><h2>Every NFL home stadium</h2>
+<p class="note" style="margin:0 0 8px" id="stMapNote"></p>
+<div class="fig" id="stMapFig" style="min-height:0;aspect-ratio:975/610"><svg id="stMap" viewBox="0 0 975 610" role="img" aria-label="Map of NFL stadiums"></svg><div class="tip" id="stTip" hidden></div></div>
+<p class="note">One circle per stadium used in the seasons above, in the colour of the team that played there longest and sized by home games; faded circles are stadiums no longer in use. Tap a stadium for its story. Stadium locations are each stadium’s Wikipedia coordinates (or its town’s, for a few early grounds). Base map: U.S. Census via us-atlas.</p></div>
+<div class="card" id="stDetail" style="margin-top:20px" hidden></div>
+<div class="card" style="margin-top:20px"><div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end"><h2 style="margin:0">Stadiums</h2><div><label>Sort</label><div class="seg" id="stSort"><button data-v="n" aria-pressed="true">Home games</button><button data-v="edge" aria-pressed="false">Home edge</button><button data-v="pct" aria-pressed="false">Home win %</button><button data-v="cap" aria-pressed="false">Capacity</button><button data-v="open" aria-pressed="false">Opened</button></div></div></div>
+<p class="note" style="margin:6px 0 8px">Home edge is how many points better the home team did than the Elo ratings of the two teams predicted with no home field (the average of score margin minus Elo margin). Stadiums with fewer than 20 home games in the span are greyed out. Tap a row for the stadium’s story.</p>
+<div class="scroll" style="max-height:560px;overflow-y:auto"><table class="click" id="stTable"></table></div></div>
+<div class="grid2" style="margin-top:20px">
+ <div class="card"><h2>Home-field edge by team</h2><p class="note" style="margin:0 0 8px">Each franchise at home in the span above (80 home games or more), all its stadiums together. Tap a row to show its stadiums.</p><div class="scroll" style="max-height:520px;overflow-y:auto"><table class="click" id="stTeamT"></table></div></div>
+ <div class="card"><h2>By roof and by era</h2><p class="note" style="margin:0 0 8px">Home record and edge under each kind of roof (before 1999 a stadium counts as a dome by its name), then by decade.</p><div class="scroll"><table id="stRoofT"></table></div></div>
+</div>
+<div class="card" style="margin-top:20px"><h2>Home-field advantage, season by season</h2><p class="note" style="margin:0 0 8px">The league’s average home edge in points each season (dots) and over five seasons (line), with the home team’s win share. Neutral-site games are left out.</p><div class="fig" style="min-height:0;aspect-ratio:900/300"><svg id="stChart" viewBox="0 0 900 300" role="img" aria-label="Home-field advantage by season"></svg><div class="tip" id="stChartTip" hidden></div></div></div>
+<p class="note">Stadiums are the ones each Wikipedia team-season article names; where a season names more than one, its home games are credited to the first (the main one). Capacity, opening and surface come from each stadium’s Wikipedia article (CC BY-SA); roofs from 1999 from nflverse. Neutral-site games (Super Bowls, international games) are not counted as home games.</p>
+</div></main>
+
 <main class="band" style="padding-top:0" id="vPO" hidden><div class="wrap">
 <div class="ectl"><div><label>Show</label><div class="seg" id="poSort"><button data-v="year" aria-pressed="true">By season</button><button data-v="elo" aria-pressed="false">Champions ranked by Elo</button></div></div></div>
 <div class="card" style="margin-top:16px"><h2 id="poH">Every champion</h2><p class="note" style="margin:0 0 8px">NFL champions 1920–31 by standings; title games from 1932 (AAFC 1946–49 and AFL 1960–69 apart); one champion, the Super Bowl winner, from 1966. Tap a row for the champion's season.</p><div class="scroll" style="max-height:640px;overflow-y:auto"><table class="click" id="poTbl"></table></div></div>
@@ -251,7 +276,7 @@ const DATA_V='20261209e';</script>
 </div></main>
 
 <footer class="band"><div class="wrap">
-<p>Game results: 1920–2022 from FiveThirtyEight's <a href="https://github.com/fivethirtyeight/data/tree/master/nfl-elo">NFL Elo data</a> (CC BY 4.0), 2023 on from <a href="https://github.com/nflverse/nflverse-data">nflverse</a>'s schedules (CC BY 4.0). Team names by season, head coaches and coaching careers from Wikipedia (CC BY-SA). Draft picks from Wikipedia's yearly draft articles (CC BY-SA). Base map: U.S. Census via us-atlas. Team logos are trademarks of their teams, shown for identification. Elo, points ratings and simulations computed for this page. Not affiliated with the NFL. A companion to the <a href="https://zachzc3.github.io/cfb-cross-era-sim/">Cross-Era College Football Simulator</a>.</p>
+<p>Game results: 1920–2022 from FiveThirtyEight's <a href="https://github.com/fivethirtyeight/data/tree/master/nfl-elo">NFL Elo data</a> (CC BY 4.0), 2023 on from <a href="https://github.com/nflverse/nflverse-data">nflverse</a>'s schedules (CC BY 4.0). Team names by season, head coaches and coaching careers from Wikipedia (CC BY-SA). Draft picks from Wikipedia's yearly draft articles (CC BY-SA). Stadiums from Wikipedia (CC BY-SA). Base map: U.S. Census via us-atlas. Team logos are trademarks of their teams, shown for identification. Elo, points ratings and simulations computed for this page. Not affiliated with the NFL. A companion to the <a href="https://zachzc3.github.io/cfb-cross-era-sim/">Cross-Era College Football Simulator</a>.</p>
 </div></footer>
 
 <script>
@@ -291,8 +316,8 @@ function setSeg(id,v){for(const x of $(id).children)x.setAttribute('aria-pressed
 function rangeOptions(a,b,from,to){const ys=[];for(let y=M.firstSeason;y<=M.lastSeason;y++)ys.push(y);for(const s of [a,b])s.innerHTML=ys.map(y=>`<option>${y}</option>`).join('');a.value=from;b.value=to}
 
 /* ---------------- routing ---------------- */
-const VIEWS={sim:'vSim',elo:'vElo',team:'vTeam',season:'vSeason',coach:'vCoach',tree:'vTree',draft:'vDraft',playoffs:'vPO',upsets:'vUp'};
-const H1={sim:'Any team, any season, one field',elo:'Elo by team, every game since 1920',team:'Team history',season:'One season, game by game',coach:'Head coaches',tree:'The coaching tree',draft:'The draft',playoffs:'Playoffs & Super Bowl',upsets:'Biggest upsets'};
+const VIEWS={sim:'vSim',elo:'vElo',team:'vTeam',season:'vSeason',coach:'vCoach',tree:'vTree',draft:'vDraft',stadiums:'vStad',playoffs:'vPO',upsets:'vUp'};
+const H1={sim:'Any team, any season, one field',elo:'Elo by team, every game since 1920',team:'Team history',season:'One season, game by game',coach:'Head coaches',tree:'The coaching tree',draft:'The draft',stadiums:'Stadiums and home field',playoffs:'Playoffs & Super Bowl',upsets:'Biggest upsets'};
 const LEDE={sim:'Pick two NFL team-seasons from 1920 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1920, AFL and AAFC included.',
 elo:'Up to three franchises, game by game, from their first season to the latest one.',
 team:'Every season a franchise has played, under every name it has had.',
@@ -300,6 +325,7 @@ season:'Every game of one team-season, with the pregame Elo odds, and where it f
 coach:'Every head coach since 1920: his record, his teams’ Elo, his titles, and who he learned under.',
 tree:'Who coached under whom: 541 head coaches in one family tree, back to the 1920s.',
 draft:'Every pick since the first draft in 1936, mapped by college, by position, and by who became a Pro Bowler or a Hall of Famer.',
+stadiums:'Every home stadium since 1920 on one map, and how much home field has been worth: by stadium, by team, under a roof or in the open air, and season by season.',
 playoffs:'Every league champion since 1920, every Super Bowl, and how each franchise has done in January.',
 upsets:'The games Elo was surest about, and got wrong.'};
 function route(){
@@ -307,13 +333,13 @@ function route(){
   for(const [k,id] of Object.entries(VIEWS))$(id).hidden=k!==v;
   for(const a of document.querySelectorAll('.tabs a'))a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   $('h1').textContent=H1[v];$('lede').textContent=LEDE[v];
-  ({sim:routeSim,elo:routeElo,team:routeTeam,season:routeSeason,coach:routeCoach,tree:routeTree,draft:routeDraft,playoffs:drawPO,upsets:drawUp})[v](parts.slice(1));
+  ({sim:routeSim,elo:routeElo,team:routeTeam,season:routeSeason,coach:routeCoach,tree:routeTree,draft:routeDraft,stadiums:routeStad,playoffs:drawPO,upsets:drawUp})[v](parts.slice(1));
 }
 function go(h){if(location.hash==='#'+h)route();else location.hash=h}
 function init(){
   $('mK').textContent=`K = ${M.K} and ${M.HFA} Elo of home field`;$('mPer').textContent=M.perElo.toFixed(3);$('mSd').textContent=M.sd.toFixed(1);
   $('thru').textContent=`Data runs through games of ${new Date(M.lastDate+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}.`;
-  setupSim();setupElo();setupTeam();setupSeason();setupCoach();setupTree();setupDraft();setupPO();setupUp();
+  setupSim();setupElo();setupTeam();setupSeason();setupCoach();setupTree();setupDraft();setupStad();setupPO();setupUp();
   addEventListener('hashchange',route);route();
   addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{if(!$('vElo').hidden)drawElo();if(!$('vSim').hidden&&lastSim)drawHist(lastSim);if(!$('vUp').hidden)drawUpChart()},150)});
 }
@@ -731,6 +757,120 @@ function drawDraft(more){
   const cl=new Map();for(const p of DR.d.p){if(p[1]<f||p[1]>t||!p[4]||(tm&&p[4]!==tm))continue;const k=p[4]+'|'+p[1];const o=cl.get(k)||{n:0,pb:0,h:0,names:[]};o.n++;if(p[10]&1)o.pb++;if(p[10]&2){o.h++;o.names.push(p[5])}cl.set(k,o)}
   const bc=[...cl.entries()].filter(([,o])=>o.pb).sort((a,b)=>b[1].h-a[1].h||b[1].pb-a[1].pb).slice(0,60);
   $('dBest').innerHTML=`<thead><tr><th>#</th><th class="l">Class</th><th>Picks</th><th>Pro Bowlers</th><th>Hall of Famers</th><th class="l">Hall of Famers</th></tr></thead><tbody>${bc.map(([k,o],i)=>{const [id,y]=k.split('|');return`<tr data-k="${k}" class="${k===DR.cls?'sel':''}"><td>${i+1}</td><td class="l">${lg(id,+y)}${y} ${esc(tname(id,+y))}</td><td>${o.n}</td><td>${o.pb}</td><td>${o.h}</td><td class="l">${o.names.map(esc).join(', ')}</td></tr>`}).join('')}</tbody>`;
+}
+
+/* ---------------- stadiums ---------------- */
+const SD={d:null,sel:-1};
+let geoP=null;
+function geoBase(){
+  if(!geoP)geoP=Promise.all([J('states.json'),window.topojson?0:loadScript('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js'),window.d3?0:loadScript('https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js')]).then(([st])=>{
+    const proj=d3.geoAlbersUsa().scale(1300).translate([487.5,305]),pth=d3.geoPath(proj);
+    return {proj,svg:topojson.feature(st,st.objects.states).features.map(f=>pth(f)).filter(Boolean).map(d=>`<path d="${d}" fill="var(--bg)" stroke="var(--line)" stroke-width=".8"/>`).join('')}});
+  return geoP;
+}
+const skey=i=>encodeURIComponent(SD.d.s[i][0].replace(/ /g,'_'));
+function setupStad(){
+  teamOptions($('stTeam'));rangeOptions($('stFrom'),$('stTo'),1920,M.lastSeason);
+  for(const id of ['stTeam','stFrom','stTo'])$(id).onchange=()=>drawStad();
+  for(const id of ['stRoof','stPo','stSort'])seg(id,()=>drawStad());
+  const pick=e=>{const tr=e.target.closest('[data-s]');if(tr){e.preventDefault();go('stadiums/'+skey(+tr.dataset.s))}};
+  $('stTable').onclick=pick;$('stDetail').onclick=pick;
+  $('stTeamT').onclick=e=>{const tr=e.target.closest('tr[data-t]');if(tr){$('stTeam').value=tr.dataset.t;SD.sel=-1;drawStad();$('stMapFig').scrollIntoView({behavior:'smooth',block:'center'})}};
+}
+async function routeStad(p){
+  if(!SD.d){$('stMapNote').textContent='Loading the stadiums…';
+    try{const [d,g]=await Promise.all([J('stadiums.json'),geoBase()]);SD.d=d;SD.geo=g;SD.xy=d.s.map(s=>s[3]==null?null:g.proj([s[4],s[3]]))}
+    catch(e){$('stMapNote').textContent='Could not load the stadiums: '+e.message;console.error(e);return}
+    $('stMap').innerHTML=`<g>${SD.geo.svg}</g><g id="stDots"></g>`;
+  }
+  SD.sel=-1;
+  if(p[0]){const t=decodeURIComponent(p[0]).replace(/_/g,' ');if(TM[t])$('stTeam').value=t;else SD.sel=SD.d.s.findIndex(s=>s[0]===t)}
+  drawStad();
+  if(SD.sel>=0)$('stDetail').scrollIntoView({behavior:'smooth',block:'start'});
+}
+const sBlank=()=>({n:0,w:0,l:0,t:0,e:0});
+function sAddG(o,g,edge){o.n++;o.e+=edge;g[4]>g[5]?o.w++:g[4]<g[5]?o.l++:o.t++}
+const sRec=o=>`${o.w}–${o.l}${o.t?'–'+o.t:''}`,sPct=o=>o.n?((o.w+o.t/2)/o.n*100).toFixed(1)+'%':'—',sEdg=o=>o.n?(o.e/o.n>=0?'+':'−')+Math.abs(o.e/o.n).toFixed(1):'—';
+function stadOf(id,y){const r=SD.d.ts[id+'|'+y];return r?r[0][0]:-1}
+function drawStad(){
+  if(!SD.d)return;
+  const S=SD.d.s,f=+$('stFrom').value,t=+$('stTo').value,tm=$('stTeam').value,roof=segv('stRoof'),po=segv('stPo');
+  const bySt=new Map(),byTm={},byRoof={},byDec={},bySea={},all=sBlank(),used=new Map();
+  // stadium use in the span: teams, years, names
+  for(const [k,row] of Object.entries(SD.d.ts)){const [id,ys]=k.split('|'),y=+ys;if(y<f||y>t||(tm&&id!==tm))continue;
+    for(const [i,nm] of row){if(roof&&S[i][9]!==roof)continue;const u=used.get(i)||{tm:{},nm:new Set(),first:y,last:y};u.tm[id]=(u.tm[id]||0)+1;u.nm.add(nm);u.first=Math.min(u.first,y);u.last=Math.max(u.last,y);used.set(i,u)}}
+  for(const g of G){const y=g[0];if(y<f||y>t||g[6]||(tm&&g[2]!==tm))continue;if(po==='po'&&!g[7]||po==='reg'&&g[7])continue;
+    const si=stadOf(g[2],y);const rf=si>=0?S[si][9]:'Open';if(roof&&rf!==roof)continue;
+    const edge=(g[4]-g[5])-M.perElo*(g[8]-g[9]);
+    sAddG(all,g,edge);sAddG(byTm[g[2]]=byTm[g[2]]||sBlank(),g,edge);sAddG(byRoof[rf]=byRoof[rf]||sBlank(),g,edge);
+    const dc=Math.floor(y/10)*10;sAddG(byDec[dc]=byDec[dc]||sBlank(),g,edge);sAddG(bySea[y]=bySea[y]||sBlank(),g,edge);
+    if(si>=0){if(!bySt.has(si))bySt.set(si,sBlank());sAddG(bySt.get(si),g,edge)}}
+  const ids=[...used.keys()];
+  // facts
+  const domes=ids.filter(i=>S[i][9]!=='Open').length;
+  $('stFacts').innerHTML=[[ids.length,'Stadiums'],[all.n.toLocaleString(),'Home games'],[sRec(all),'Home record'],[sPct(all),'Home win share'],[sEdg(all),'Home edge (points)'],[domes,'Domes and retractable roofs']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+  // map
+  const mx=Math.max(1,...ids.map(i=>(bySt.get(i)||{n:0}).n)),rr=n=>3+Math.sqrt(n/mx)*17;
+  const main=i=>Object.entries(used.get(i).tm).sort((a,b)=>b[1]-a[1])[0][0];
+  const dots=ids.filter(i=>SD.xy[i]).sort((a,b)=>(bySt.get(b)||{n:0}).n-(bySt.get(a)||{n:0}).n);
+  $('stDots').innerHTML=dots.map(i=>{const [x,y]=SD.xy[i],o=bySt.get(i)||{n:0},cur=used.get(i).last>=M.lastSeason&&!S[i][6];
+    return`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr(o.n).toFixed(1)}" data-s="${i}" fill="${TM[main(i)]?.c1||'#888'}" fill-opacity="${cur?.9:.4}" stroke="${i===SD.sel?'var(--acc)':'var(--card)'}" stroke-width="${i===SD.sel?3:1}" style="cursor:pointer"/>`}).join('');
+  const off=ids.length-dots.length;
+  $('stMapNote').textContent=`${dots.length} stadiums on the map${off?`; ${off} early grounds with no known location are in the table only`:''}.${tm?' '+TM[tm].nm+' only.':''}`;
+  const svg=$('stMap');
+  svg.onmousemove=e=>{const c=e.target.closest('circle'),tip=$('stTip');if(!c){tip.hidden=true;return}const i=+c.dataset.s,s=S[i],u=used.get(i),o=bySt.get(i)||sBlank();
+    tip.hidden=false;tip.innerHTML=`<b>${esc(s[1])}</b><br><small>${esc(s[2])}</small><br>${Object.keys(u.tm).map(id=>esc(TM[id]?.nm||id)).join(', ')} · ${u.first}–${u.last}<br>${o.n} home games, ${sRec(o)}, edge ${sEdg(o)}`;
+    const bb=$('stMapFig').getBoundingClientRect();tip.style.left=Math.min(e.clientX-bb.left+12,bb.width-290)+'px';tip.style.top=Math.max(0,e.clientY-bb.top-90)+'px'};
+  svg.onmouseleave=()=>$('stTip').hidden=true;
+  svg.onclick=e=>{const c=e.target.closest('circle');if(c)go('stadiums/'+skey(+c.dataset.s))};
+  // table
+  const srt=segv('stSort'),val=i=>{const o=bySt.get(i)||sBlank(),s=S[i];return srt==='n'?o.n:srt==='edge'?(o.n>=20?o.e/o.n:-99):srt==='pct'?(o.n>=20?(o.w+o.t/2)/o.n:-1):srt==='cap'?s[7]||0:-(s[5]||u0(i))};
+  const u0=i=>used.get(i).first;
+  const rows=[...ids].sort((a,b)=>val(b)-val(a));
+  $('stTable').innerHTML=`<thead><tr><th>#</th><th class="l">Stadium</th><th class="l">Home of</th><th>Opened</th><th>Capacity</th><th class="l">Roof</th><th class="l">Surface</th><th>Games</th><th>Home record</th><th>Win %</th><th>Edge</th></tr></thead><tbody>${rows.map((i,k)=>{const s=S[i],u=used.get(i),o=bySt.get(i)||sBlank();
+    return`<tr data-s="${i}" class="${i===SD.sel?'sel':''}" style="${o.n<20?'opacity:.55':''}"><td>${k+1}</td><td class="l">${esc(s[1])}<br><small class="note">${esc(s[2])}</small></td><td class="l">${Object.keys(u.tm).map(id=>lg(id,u.last)+esc(tname(id,u.last))).join('<br>')}<br><small class="note">${u.first}–${u.last}</small></td><td>${s[5]||''}${s[6]?`<br><small class="note">to ${s[6]}</small>`:''}</td><td>${s[7]?s[7].toLocaleString():''}</td><td class="l">${s[9]}</td><td class="l">${esc(s[8]||'')}</td><td>${o.n}</td><td>${sRec(o)}</td><td>${sPct(o)}</td><td>${sEdg(o)}</td></tr>`}).join('')}</tbody>`;
+  // teams
+  const tl=Object.entries(byTm).filter(([,o])=>o.n>=(tm?1:80)).sort((a,b)=>b[1].e/b[1].n-a[1].e/a[1].n);
+  $('stTeamT').innerHTML=`<thead><tr><th>#</th><th class="l">Team</th><th>Home games</th><th>Record</th><th>Win %</th><th>Edge</th></tr></thead><tbody>${tl.map(([id,o],k)=>`<tr data-t="${id}" class="${id===tm?'sel':''}"><td>${k+1}</td><td class="l">${lg(id,Math.min(t,TM[id].last))}${esc(TM[id].nm)}</td><td>${o.n}</td><td>${sRec(o)}</td><td>${sPct(o)}</td><td>${sEdg(o)}</td></tr>`).join('')}</tbody>`;
+  const rrow=(lab,o)=>`<tr><td class="l">${lab}</td><td>${o.n.toLocaleString()}</td><td>${sRec(o)}</td><td>${sPct(o)}</td><td>${sEdg(o)}</td></tr>`;
+  $('stRoofT').innerHTML=`<thead><tr><th class="l">Roof</th><th>Games</th><th>Home record</th><th>Win %</th><th>Edge</th></tr></thead><tbody>${['Open','Dome','Retractable'].filter(r=>byRoof[r]).map(r=>rrow(r==='Open'?'Open air':r,byRoof[r])).join('')}</tbody><thead><tr><th class="l">Decade</th><th>Games</th><th>Home record</th><th>Win %</th><th>Edge</th></tr></thead><tbody>${Object.keys(byDec).sort().map(d=>rrow(d+'s',byDec[d])).join('')}</tbody>`;
+  drawStadChart(bySea);
+  drawStadDetail(used,bySt);
+}
+function drawStadChart(bySea){
+  const ys=Object.keys(bySea).map(Number).sort((a,b)=>a-b).filter(y=>bySea[y].n>=5),svg=$('stChart');
+  if(ys.length<2){svg.innerHTML='';return}
+  const W=900,H=300,L=46,R=50,T=14,B=30,y0=ys[0],y1=ys[ys.length-1],e=y=>bySea[y].e/bySea[y].n;
+  const vals=ys.map(e),lo=Math.min(-1,Math.floor(Math.min(...vals))),hi=Math.max(6,Math.ceil(Math.max(...vals)));
+  const X=y=>L+(y-y0)/Math.max(1,y1-y0)*(W-L-R),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B),P=p=>T+(1-p)/.5*(H-T-B)*.5;
+  const sm=ys.map(y=>{let s=0,n=0;for(const z of ys)if(Math.abs(z-y)<=2){s+=bySea[z].e;n+=bySea[z].n}return[y,s/n]});
+  let g='';for(let v=lo;v<=hi;v+=1)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" ${v===0?'stroke-width="1.5"':'stroke-dasharray="2 4"'}/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--muted)">${v>0?'+':''}${v}</text>`;
+  for(let y=Math.ceil(y0/10)*10;y<=y1;y+=10)g+=`<text x="${X(y)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--muted)">${y}</text>`;
+  const wp=y=>(bySea[y].w+bySea[y].t/2)/bySea[y].n;
+  const Yp=p=>T+(0.8-p)/0.5*(H-T-B);
+  g+=`<path d="${ys.map((y,i)=>(i?'L':'M')+X(y).toFixed(1)+','+Yp(wp(y)).toFixed(1)).join('')}" fill="none" stroke="var(--muted)" stroke-width="1.5" opacity=".8" stroke-dasharray="4 3"/>`;
+  for(const p of [.4,.5,.6,.7])g+=`<text x="${W-R+6}" y="${Yp(p)+4}" font-size="12" fill="var(--muted)">${p*100}%</text>`;
+  g+=ys.map(y=>`<circle cx="${X(y).toFixed(1)}" cy="${Y(e(y)).toFixed(1)}" r="3" fill="var(--c1)" opacity=".55" data-y="${y}"/>`).join('');
+  g+=`<path d="${sm.map(([y,v],i)=>(i?'L':'M')+X(y).toFixed(1)+','+Y(v).toFixed(1)).join('')}" fill="none" stroke="var(--c1)" stroke-width="2.5"/>`;
+  g+=`<text x="${L+4}" y="${T+10}" font-size="12" fill="var(--muted)">Home edge, points (left) · grey: home win share (right)</text>`;
+  svg.innerHTML=g;
+  svg.onmousemove=ev=>{const c=ev.target.closest('circle'),tip=$('stChartTip');if(!c){tip.hidden=true;return}const y=+c.dataset.y,o=bySea[y];tip.hidden=false;tip.innerHTML=`<b>${y}</b><br>${o.n} home games, ${sRec(o)} (${sPct(o)})<br>Edge ${sEdg(o)} points`;const bb=svg.parentNode.getBoundingClientRect();tip.style.left=Math.min(ev.clientX-bb.left+12,bb.width-200)+'px';tip.style.top=Math.max(0,ev.clientY-bb.top-70)+'px'};
+  svg.onmouseleave=()=>$('stChartTip').hidden=true;
+}
+function drawStadDetail(used,bySt){
+  const el=$('stDetail');if(SD.sel<0){el.hidden=true;return}
+  const i=SD.sel,s=SD.d.s[i];el.hidden=false;
+  // whole history of the stadium, whatever the filters
+  const seas=Object.entries(SD.d.ts).filter(([,r])=>r.some(x=>x[0]===i)).map(([k,r])=>{const [id,y]=k.split('|');return{id,y:+y,nm:r.find(x=>x[0]===i)[1],main:r[0][0]===i}}).sort((a,b)=>a.y-b.y||a.id.localeCompare(b.id));
+  const spans=[];for(const x of seas){const l=spans.find(z=>z.id===x.id&&z.to>=x.y-1);if(l){l.to=x.y;l.nm.add(x.nm)}else spans.push({id:x.id,from:x.y,to:x.y,nm:new Set([x.nm])})}
+  const tot=sBlank(),bySeason=[];
+  for(const x of seas){if(!x.main)continue;const o=sBlank();for(const gi of TG[x.id]||[]){const g=G[gi];if(g[0]!==x.y||g[2]!==x.id||g[6])continue;const edge=(g[4]-g[5])-M.perElo*(g[8]-g[9]);sAddG(o,g,edge);sAddG(tot,g,edge)}bySeason.push([x,o])}
+  const best=bySeason.filter(([,o])=>o.n>=4).sort((a,b)=>b[1].e/b[1].n-a[1].e/a[1].n);
+  el.innerHTML=`<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start"><div><h2 style="margin:0">${esc(s[1])}</h2><p class="note" style="margin:4px 0 0">${esc(s[2])}${s[5]?` · opened ${s[5]}`:''}${s[6]?` · closed ${s[6]}`:''}${s[7]?` · capacity ${s[7].toLocaleString()}`:''} · ${s[9]==='Open'?'open air':s[9].toLowerCase()+' roof'}${s[8]?' · '+esc(s[8]):''}</p></div><div><a href="https://en.wikipedia.org/wiki/${encodeURIComponent(s[0].replace(/ /g,'_'))}" target="_blank" rel="noopener">Wikipedia</a> · <a href="#stadiums" id="stClose">Close</a></div></div>
+  <section class="board" style="margin-top:12px"><div class="facts six">${[[tot.n,'Home games'],[sRec(tot),'Home record'],[sPct(tot),'Win share'],[sEdg(tot),'Home edge'],[seas.length?seas[0].y+'–'+seas[seas.length-1].y:'—','NFL seasons'],[new Set(seas.map(x=>x.id)).size,'Teams']].map(([b,l])=>`<div><b>${b}</b><span>${l}</span></div>`).join('')}</div></section>
+  <div class="grid2" style="margin-top:14px"><div><h3>Tenants</h3><table><tbody>${spans.map(z=>`<tr><td class="l">${lg(z.id,z.to)}<a href="#team/${z.id}">${esc(tname(z.id,z.to))}</a></td><td>${z.from===z.to?z.from:z.from+'–'+z.to}</td><td class="l"><small>${[...z.nm].map(esc).join(', ')}</small></td></tr>`).join('')}</tbody></table></div>
+  <div><h3>Best and worst seasons at home</h3><table><thead><tr><th class="l">Season</th><th>Record</th><th>Edge</th></tr></thead><tbody>${[...best.slice(0,4),...(best.length>8?best.slice(-4):[])].map(([x,o])=>`<tr><td class="l"><a href="#season/${x.id}/${x.y}">${x.y} ${esc(tname(x.id,x.y))}</a></td><td>${sRec(o)}</td><td>${sEdg(o)}</td></tr>`).join('')}</tbody></table></div></div>`;
+  $('stClose').onclick=e=>{e.preventDefault();SD.sel=-1;history.replaceState(null,'','#stadiums');drawStad()};
 }
 </script>
 </body>
