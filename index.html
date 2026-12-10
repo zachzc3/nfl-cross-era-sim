@@ -110,13 +110,13 @@ footer{color:var(--mute);font-size:13px}
 @media(max-width:760px){.pick,.teams,.grid2{grid-template-columns:minmax(0,1fr)}.vs{padding:0;text-align:center}.tm.b{grid-template-columns:minmax(0,1fr) auto;text-align:left}.tm.b .sc{order:0}.facts,.facts.six{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.efig{height:320px}}
 </style>
 <script>/* bump DATA_V whenever a .json data file changes, so browsers fetch the new copy */
-const DATA_V='20261210d';</script>
+const DATA_V='20261210e';</script>
 </head>
 <body>
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1 id="h1">Any team, any season, one field</h1>
 <p class="lede" id="lede">Pick two NFL team-seasons from 1920 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1920, AFL and AAFC included.</p>
-<nav class="tabs" aria-label="Views"><a href="#sim">Head to head</a><a href="#elo">Elo by team</a><a href="#team">Team history</a><a href="#season">Season</a><a href="#coach">Coaches</a><a href="#tree">Coaching tree</a><a href="#draft">Draft</a><a href="#stadiums">Stadiums</a><a href="#rivalries">Rivalries</a><a href="#schedules">Schedules</a><a href="#fanbase">Fanbase</a><a href="#playoffs">Playoffs &amp; Super Bowl</a><a href="#upsets">Upsets</a></nav>
+<nav class="tabs" aria-label="Views"><a href="#sim">Head to head</a><a href="#elo">Elo by team</a><a href="#team">Team history</a><a href="#season">Season</a><a href="#coach">Coaches</a><a href="#tree">Coaching tree</a><a href="#draft">Draft</a><a href="#stadiums">Stadiums</a><a href="#rivalries">Rivalries</a><a href="#schedules">Schedules</a><a href="#fanbase">Fanbase</a><a href="#ratings">TV ratings</a><a href="#playoffs">Playoffs &amp; Super Bowl</a><a href="#upsets">Upsets</a></nav>
 </div></header>
 
 <main class="band" style="padding-top:0" id="vSim"><div class="wrap">
@@ -320,6 +320,26 @@ const DATA_V='20261210d';</script>
 <p class="note">Built only from this site’s own data (team homes from Wikipedia, records and titles from every game since 1920), English Wikipedia page views of each team’s article in 2023–25 (Wikimedia, CC0), and U.S. Census county populations at every census and Hispanic origin since 2000 (as compiled for this site’s companion <a href="https://zachzc3.github.io/politics/">politics</a> and state-migration sites) and county maps (via us-atlas). Fan surveys, ticket sales, TV ratings and social-media maps of fandom were used only to check the model, not in it. Early clubs with no known home ground are left out.</p>
 </div></main>
 
+<main class="band" style="padding-top:0" id="vRat" hidden><div class="wrap">
+<section class="board" style="margin-top:16px"><div class="facts six" id="rtFacts"></div></section>
+<div class="card" style="margin-top:20px"><h2 id="rtSbH">Every Super Bowl’s audience</h2>
+<div class="ectl" style="margin:6px 0 4px"><div><label>Show</label><div class="seg" id="rtSb"><button data-v="v" aria-pressed="true">Viewers</button><button data-v="r" aria-pressed="false">Household rating</button><button data-v="a" aria-pressed="false">30-second ad</button></div></div></div>
+<p class="note" style="margin:0 0 8px" id="rtSbNote"></p>
+<div class="fig" style="min-height:0;aspect-ratio:900/340"><svg id="rtSbChart" viewBox="0 0 900 340" role="img" aria-label="Super Bowl audience by year"></svg><div class="tip" id="rtTip" hidden></div></div>
+<div id="rtNet" class="note"></div></div>
+<div class="card" style="margin-top:20px"><h2>The big windows since 2002</h2><p class="note" style="margin:0 0 8px">Average viewers, in millions: the Super Bowl, the AFC title game, the season-opening Kickoff Game, and NBC’s <i>Sunday Night Football</i> over its whole season. Seasons are labelled by the year they started, so the February Super Bowl sits with the season it ended.</p>
+<div class="fig" style="min-height:0;aspect-ratio:900/320"><svg id="rtWin" viewBox="0 0 900 320" role="img" aria-label="Viewers of the Super Bowl, AFC title game, Kickoff Game and Sunday Night Football by season"></svg><div class="tip" id="rtWinTip" hidden></div></div></div>
+<div class="grid2" style="margin-top:20px">
+ <div class="card"><h2>Which teams draw a crowd</h2><p class="note" style="margin:0 0 8px">Each Super Bowl’s viewers against the trend of the Super Bowls four years either side, so a 1970s game and a 2020s one are on the same footing; teams with two or more appearances, averaged over them. Tap a team for its history.</p><div class="scroll"><table class="click" id="rtTeams"></table></div></div>
+ <div class="card"><h2>Most-watched TV broadcasts in U.S. history</h2><p class="note" style="margin:0 0 8px">The top 20 by average viewers. One isn’t a football game.</p><div class="scroll"><table id="rtAll"></table></div></div>
+</div>
+<div class="card" style="margin-top:20px"><h2 id="rtTblH">Every Super Bowl</h2>
+<div class="ectl" style="margin:6px 0 8px"><div><label>Sort</label><div class="seg" id="rtSort"><button data-v="s" aria-pressed="true">Newest first</button><button data-v="v" aria-pressed="false">Most viewers</button><button data-v="e" aria-pressed="false">Most above its era</button></div></div></div>
+<div class="scroll"><table class="click" id="rtTbl"></table></div><p class="note">Tap a game for the winner’s season. Rating: the share of all TV households watching; share: of the households with a TV on. 18–49: the advertisers’ age group, where Wikipedia has it.</p></div>
+<div class="card" style="margin-top:20px"><h2>Most-watched <i>Monday Night Football</i> package games</h2><p class="note" style="margin:0 0 8px">ABC and ESPN’s most-watched regular-season games, which include some Saturdays late in the season. The most-watched regular-season game of all, Chiefs–Cowboys on Thanksgiving 2025 (57.2 million on CBS), was not in this package.</p><div class="scroll"><table class="click" id="rtTop"></table></div></div>
+<p class="note" id="rtNote">Figures are Nielsen’s, as quoted, each with its source, in English Wikipedia’s articles <a href="https://en.wikipedia.org/wiki/Super_Bowl_television_ratings" target="_blank" rel="noopener">Super Bowl television ratings</a>, <a href="https://en.wikipedia.org/wiki/NBC_Sunday_Night_Football" target="_blank" rel="noopener">NBC Sunday Night Football</a>, <a href="https://en.wikipedia.org/wiki/NFL_Kickoff_Game" target="_blank" rel="noopener">NFL Kickoff Game</a>, <a href="https://en.wikipedia.org/wiki/AFC_Championship_Game" target="_blank" rel="noopener">AFC Championship Game</a>, <a href="https://en.wikipedia.org/wiki/Monday_Night_Football" target="_blank" rel="noopener">Monday Night Football</a> and <a href="https://en.wikipedia.org/wiki/List_of_most_watched_television_broadcasts_in_the_United_States" target="_blank" rel="noopener">List of most watched television broadcasts in the United States</a> (CC BY-SA 4.0), December 2026. Matchups and scores are this site’s own. Super Bowl I aired on CBS and NBC at once; its audience is the two added together. Ad prices are not adjusted for inflation.</p>
+</div></main>
+
 <main class="band" style="padding-top:0" id="vPO" hidden><div class="wrap">
 <div class="ectl"><div><label>Show</label><div class="seg" id="poSort"><button data-v="year" aria-pressed="true">By season</button><button data-v="elo" aria-pressed="false">Champions ranked by Elo</button></div></div></div>
 <div class="card" style="margin-top:16px"><h2 id="poH">Every champion</h2><p class="note" style="margin:0 0 8px">NFL champions 1920–31 by standings; title games from 1932 (AAFC 1946–49 and AFL 1960–69 apart); one champion, the Super Bowl winner, from 1966. Tap a row for the champion's season.</p><div class="scroll" style="max-height:640px;overflow-y:auto"><table class="click" id="poTbl"></table></div></div>
@@ -338,7 +358,7 @@ const DATA_V='20261210d';</script>
 </div></main>
 
 <footer class="band"><div class="wrap">
-<p>Game results: 1920–2022 from FiveThirtyEight's <a href="https://github.com/fivethirtyeight/data/tree/master/nfl-elo">NFL Elo data</a> (CC BY 4.0), 2023 on from <a href="https://github.com/nflverse/nflverse-data">nflverse</a>'s schedules (CC BY 4.0). Team names by season, head coaches and coaching careers from Wikipedia (CC BY-SA). Draft picks from Wikipedia's yearly draft articles (CC BY-SA). Stadiums from Wikipedia (CC BY-SA). Rivalry points from Know Rivalry (CC BY-SA). Base maps: U.S. Census via us-atlas; county population: U.S. Census Bureau. Team logos are trademarks of their teams, shown for identification. Elo, points ratings and simulations computed for this page. Not affiliated with the NFL. A companion to the <a href="https://zachzc3.github.io/cfb-cross-era-sim/">Cross-Era College Football Simulator</a>.</p>
+<p>Game results: 1920–2022 from FiveThirtyEight's <a href="https://github.com/fivethirtyeight/data/tree/master/nfl-elo">NFL Elo data</a> (CC BY 4.0), 2023 on from <a href="https://github.com/nflverse/nflverse-data">nflverse</a>'s schedules (CC BY 4.0). Team names by season, head coaches and coaching careers from Wikipedia (CC BY-SA). Draft picks from Wikipedia's yearly draft articles (CC BY-SA). Stadiums from Wikipedia (CC BY-SA). Rivalry points from Know Rivalry (CC BY-SA). TV audiences: Nielsen figures as quoted in Wikipedia’s articles (CC BY-SA). Base maps: U.S. Census via us-atlas; county population: U.S. Census Bureau. Team logos are trademarks of their teams, shown for identification. Elo, points ratings and simulations computed for this page. Not affiliated with the NFL. A companion to the <a href="https://zachzc3.github.io/cfb-cross-era-sim/">Cross-Era College Football Simulator</a>.</p>
 </div></footer>
 
 <script>
@@ -378,8 +398,8 @@ function setSeg(id,v){for(const x of $(id).children)x.setAttribute('aria-pressed
 function rangeOptions(a,b,from,to){const ys=[];for(let y=M.firstSeason;y<=M.lastSeason;y++)ys.push(y);for(const s of [a,b])s.innerHTML=ys.map(y=>`<option>${y}</option>`).join('');a.value=from;b.value=to}
 
 /* ---------------- routing ---------------- */
-const VIEWS={sim:'vSim',elo:'vElo',team:'vTeam',season:'vSeason',coach:'vCoach',tree:'vTree',draft:'vDraft',stadiums:'vStad',rivalries:'vRiv',schedules:'vSch',fanbase:'vFan',playoffs:'vPO',upsets:'vUp'};
-const H1={sim:'Any team, any season, one field',elo:'Elo by team, every game since 1920',team:'Team history',season:'One season, game by game',coach:'Head coaches',tree:'The coaching tree',draft:'The draft',stadiums:'Stadiums and home field',rivalries:'Rivalries',schedules:'Strength of schedule',fanbase:'Where the fans are',playoffs:'Playoffs & Super Bowl',upsets:'Biggest upsets'};
+const VIEWS={sim:'vSim',elo:'vElo',team:'vTeam',season:'vSeason',coach:'vCoach',tree:'vTree',draft:'vDraft',stadiums:'vStad',rivalries:'vRiv',schedules:'vSch',fanbase:'vFan',ratings:'vRat',playoffs:'vPO',upsets:'vUp'};
+const H1={sim:'Any team, any season, one field',elo:'Elo by team, every game since 1920',team:'Team history',season:'One season, game by game',coach:'Head coaches',tree:'The coaching tree',draft:'The draft',stadiums:'Stadiums and home field',rivalries:'Rivalries',schedules:'Strength of schedule',fanbase:'Where the fans are',ratings:'TV ratings and viewership',playoffs:'Playoffs & Super Bowl',upsets:'Biggest upsets'};
 const LEDE={sim:'Pick two NFL team-seasons from 1920 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1920, AFL and AAFC included.',
 elo:'Up to three franchises, game by game, from their first season to the latest one.',
 team:'Every season a franchise has played, under every name it has had.',
@@ -391,6 +411,7 @@ stadiums:'Every home stadium since 1920 on one map, and how much home field has 
 rivalries:'Every series between two franchises since 1920, and the rivalries fans feel most, from the Know Rivalry surveys: records, streaks, upsets and every meeting.',
 fanbase:'A model of every team’s fans, county by county, in any season since 1920: built from where each team plays and has played, how long it has been there, its home state, and its record and titles over the decades.',
 schedules:'How hard every team’s schedule was, from its opponents’ Elo ratings going into each game: by season, by team, the hardest and easiest since 1920, and the toughest roads to a title.',
+ratings:'How many Americans watch: every Super Bowl’s audience, rating and ad price since 1967, the prime-time windows since 2002, and which matchups drew more than their era.',
 playoffs:'Every league champion since 1920, every Super Bowl, and how each franchise has done in January.',
 upsets:'The games Elo was surest about, and got wrong.'};
 function route(){
@@ -398,13 +419,13 @@ function route(){
   for(const [k,id] of Object.entries(VIEWS))$(id).hidden=k!==v;
   for(const a of document.querySelectorAll('.tabs a'))a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   $('h1').textContent=H1[v];$('lede').textContent=LEDE[v];
-  ({sim:routeSim,elo:routeElo,team:routeTeam,season:routeSeason,coach:routeCoach,tree:routeTree,draft:routeDraft,stadiums:routeStad,rivalries:routeRiv,schedules:routeSch,fanbase:routeFan,playoffs:drawPO,upsets:drawUp})[v](parts.slice(1));
+  ({sim:routeSim,elo:routeElo,team:routeTeam,season:routeSeason,coach:routeCoach,tree:routeTree,draft:routeDraft,stadiums:routeStad,rivalries:routeRiv,schedules:routeSch,fanbase:routeFan,ratings:routeRat,playoffs:drawPO,upsets:drawUp})[v](parts.slice(1));
 }
 function go(h){if(location.hash==='#'+h)route();else location.hash=h}
 function init(){
   $('mK').textContent=`K = ${M.K} and ${M.HFA} Elo of home field`;$('mPer').textContent=M.perElo.toFixed(3);$('mSd').textContent=M.sd.toFixed(1);
   $('thru').textContent=`Data runs through games of ${new Date(M.lastDate+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}.`;
-  setupSim();setupElo();setupTeam();setupSeason();setupCoach();setupTree();setupDraft();setupStad();setupRiv();setupSch();setupFan();setupPO();setupUp();
+  setupSim();setupElo();setupTeam();setupSeason();setupCoach();setupTree();setupDraft();setupStad();setupRiv();setupSch();setupFan();setupRat();setupPO();setupUp();
   addEventListener('hashchange',route);route();
   addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{if(!$('vElo').hidden)drawElo();if(!$('vSim').hidden&&lastSim)drawHist(lastSim);if(!$('vUp').hidden)drawUpChart()},150)});
 }
@@ -577,6 +598,88 @@ function routeSeason(p){
     return`<tr><td>${g[1].slice(5).replace('-','/')}</td><td class="l">${g[7]?'<b>'+PO[g[7]]+'</b> ':''}${g[6]?'vs ':home?'':'at '}${lg(opp,y)}<a href="#season/${opp}/${y}">${esc(tname(opp,y))}</a>${g[6]?' (neutral)':''}</td><td class="${res==='W'?'w':res==='L'?'lo':''}">${res} ${my}–${th}</td><td>${pct(p)}</td><td>${Math.round(post)}</td><td>${fmt1(post-pre)}</td></tr>`}).join('')}</tbody>`;
   $('stNote').textContent=`Every team that played in ${y}, by Elo after its last game. Tap a team for its season.`;
   $('stTbl').innerHTML=`<thead><tr><th>#</th><th class="l">Team</th><th>Lg</th><th>Record</th><th>Off</th><th>Def</th><th>Elo</th><th class="l">Finish</th></tr></thead><tbody>${rk.map((x,i)=>`<tr data-id="${x.id}" class="${x.id===id?'sel':''}"><td>${i+1}</td><td class="l">${lg(x.id,y)}${esc(x.nm)}</td><td>${x.lg}</td><td>${rec(x)}</td><td>${fmt1(x.off)}</td><td>${fmt1(x.def)}</td><td>${Math.round(x.eloEnd)}</td><td class="l">${x.champ?'🏆 ':''}${x.res}</td></tr>`).join('')}</tbody>`;
+}
+
+/* ---------------- ratings ---------------- */
+const RT={};
+const NETC={CBS:'#2f6fd6',NBC:'#d4a106',Fox:'#d64545',ABC:'#2b9a66'};
+const rtNet=n=>NETC[(n.match(/CBS|NBC|Fox|ABC/)||['CBS'])[0]];
+function setupRat(){
+  seg('rtSb',drawRatSb);seg('rtSort',drawRatTbl);
+  $('rtTbl').onclick=e=>{const tr=e.target.closest('tr[data-k]');if(tr){const [id,y]=tr.dataset.k.split('|');go(`season/${id}/${y}`)}};
+  $('rtTop').onclick=$('rtTbl').onclick;
+  $('rtTeams').onclick=e=>{const tr=e.target.closest('tr[data-id]');if(tr)go('team/'+tr.dataset.id)};
+}
+async function routeRat(){
+  if(!RT.d){try{RT.d=await J('ratings.json')}catch(e){$('rtNote').textContent='Could not load the ratings: '+e.message;return}
+    // each Super Bowl's game from this site's data, and its audience against the games three years either side
+    const sg={};for(const g of G)if(g[7]==='s')sg[g[0]]=g;
+    RT.sb=RT.d.sb.map(r=>{const g=sg[r[0]];let w=null,l=null,ws=0,ls=0;if(g){const h=g[4]>=g[5];w=h?g[2]:g[3];l=h?g[3]:g[2];ws=Math.max(g[4],g[5]);ls=Math.min(g[4],g[5])}
+      return {s:r[0],n:r[1],net:r[2],v:r[3],ht:r[4],r:r[5],sh:r[6],dr:r[7],ds:r[8],ad:r[9],w,l,ws,ls}});
+    // expected = a straight line through the Super Bowls four years either side (not this one), so the first and last
+    // games are not judged against a trend that only runs one way
+    for(const x of RT.sb){const nb=RT.sb.filter(o=>o!==x&&Math.abs(o.s-x.s)<=4),n=nb.length,ms=nb.reduce((a,o)=>a+o.s,0)/n,mv=nb.reduce((a,o)=>a+o.v,0)/n;
+      const b=nb.reduce((a,o)=>a+(o.s-ms)*(o.v-mv),0)/nb.reduce((a,o)=>a+(o.s-ms)**2,0);x.e=x.v/(mv+b*(x.s-ms))-1}
+    RT.sb[0].e=null}   // Super Bowl I aired on two networks at once: its total is not comparable
+  drawRat();
+}
+const rtM=v=>v==null?'—':v.toFixed(1)+'M';
+const rtAd=v=>v==null?'—':v>=1e6?'$'+(v/1e6).toFixed(v>=1e7?0:1)+'M':'$'+Math.round(v/1e3)+'K';
+const rtMatch=x=>x.w?`${lg(x.w,x.s)}${esc(nick(tname(x.w,x.s)))} ${x.ws}, ${lg(x.l,x.s)}${esc(nick(tname(x.l,x.s)))} ${x.ls}`:'—';
+function drawRat(){
+  const sb=RT.sb,last=sb[sb.length-1],top=[...sb].sort((a,b)=>b.v-a.v)[0],first=sb[0],snf=RT.d.snf[RT.d.snf.length-1];
+  const nfl=RT.d.all.filter(a=>a[4]).length;
+  $('rtFacts').innerHTML=[[rtM(top.v),`Biggest audience: Super Bowl ${roman(top.n)}`],[`${nfl} of ${RT.d.all.length}`,'Super Bowls in TV’s all-time top 20'],[rtM(last.v),`Super Bowl ${roman(last.n)}, ${last.s+1}`],[rtM(first.v),'Super Bowl I, 1967'],[rtAd(last.ad),`30-second ad, ${last.s+1} (${rtAd(sb[1].ad)} in 1968)`],[rtM(snf[1]),`<i>Sunday Night Football</i>, ${snf[0]} average`]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+  drawRatSb();drawRatWin();drawRatTbl();
+  // teams: average of each appearance's audience against its era
+  const tm={};for(const x of sb)for(const id of [x.w,x.l]){if(!id||x.e==null)continue;(tm[id]=tm[id]||[]).push(x)}
+  const rows=Object.entries(tm).filter(([,a])=>a.length>=2).map(([id,a])=>({id,a,e:a.reduce((s,x)=>s+x.e,0)/a.length,v:a.reduce((s,x)=>s+x.v,0)/a.length})).sort((a,b)=>b.e-a.e);
+  $('rtTeams').innerHTML=`<thead><tr><th class="l">Team</th><th>Super Bowls</th><th>Avg. viewers</th><th>vs its era</th><th class="l">Best draw</th></tr></thead><tbody>${rows.map(o=>{const b=[...o.a].sort((p,q)=>q.e-p.e)[0];
+    return `<tr data-id="${o.id}"><td class="l">${lg(o.id)}${esc(nick(TM[o.id].nm))}</td><td>${o.a.length}</td><td>${rtM(o.v)}</td><td style="color:${o.e>=0?'var(--c3)':'var(--c2)'}">${o.e>=0?'+':''}${(o.e*100).toFixed(1)}%</td><td class="l">${roman(b.n)} (${b.s+1}) ${b.e>=0?'+':''}${(b.e*100).toFixed(0)}%</td></tr>`}).join('')}</tbody>`;
+  $('rtAll').innerHTML=`<thead><tr><th>#</th><th class="l">Broadcast</th><th>Year</th><th>Viewers</th></tr></thead><tbody>${RT.d.all.map(a=>`<tr style="${a[4]?'':'font-weight:600'}"><td>${a[0]}</td><td class="l">${esc(a[1])}</td><td>${a[3]||''}</td><td>${rtM(a[2])}</td></tr>`).join('')}</tbody>`;
+  $('rtTop').innerHTML=`<thead><tr><th>#</th><th class="l">Game</th><th>Season</th><th class="l">Date</th><th class="l">Network</th><th>Viewers</th><th class="l">Why</th></tr></thead><tbody>${RT.d.top.map((t,i)=>{const [s,d,a,ap,h,hp,net,v,why]=t,w=ap>hp?a:h;
+    return `<tr data-k="${w}|${s}"><td>${i+1}</td><td class="l">${lg(a,s)}${esc(nick(tname(a,s)))} ${ap} at ${lg(h,s)}${esc(nick(tname(h,s)))} ${hp}</td><td>${s}</td><td class="l">${esc(d)}</td><td class="l">${esc(net.replace(/ \/ /g,', '))}</td><td>${rtM(v)}</td><td class="l" style="white-space:normal">${esc(why.replace(/ \/ /g,'; '))}</td></tr>`}).join('')}</tbody>`;
+}
+function drawRatSb(){
+  const k=segv('rtSb'),sb=RT.sb.filter(x=>k==='v'?x.v:k==='r'?x.r:x.ad),y0=1966,y1=RT.sb[RT.sb.length-1].s;
+  const val=x=>k==='v'?x.v:k==='r'?x.r:Math.log10(x.ad);
+  const lo=k==='a'?4:0,hi=k==='v'?140:k==='r'?55:7;
+  const X=y=>60+(y-y0)/(y1-y0)*820,Y=v=>300-(v-lo)/(hi-lo)*280;
+  let g='';const ticks=k==='v'?[0,20,40,60,80,100,120,140]:k==='r'?[0,10,20,30,40,50]:[4,5,6,7];
+  for(const v of ticks)g+=`<line x1="60" x2="880" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="54" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${k==='a'?rtAd(10**v):v+(k==='v'?'M':'')}</text>`;
+  for(let y=1970;y<=y1;y+=5)g+=`<text x="${X(y)}" y="322" text-anchor="middle" font-size="12" fill="var(--mute)">${y+1}</text>`;
+  g+=`<path d="${sb.map((x,i)=>(i?'L':'M')+X(x.s).toFixed(1)+' '+Y(val(x)).toFixed(1)).join('')}" fill="none" stroke="var(--mute)" stroke-width="1.5" opacity=".6"/>`;
+  g+=sb.map(x=>`<circle data-n="${x.n}" cx="${X(x.s).toFixed(1)}" cy="${Y(val(x)).toFixed(1)}" r="5" fill="${rtNet(x.net)}" stroke="var(--card)" stroke-width="1.5"/>`).join('');
+  const svg=$('rtSbChart'),tip=$('rtTip');svg.innerHTML=g;
+  $('rtSbH').textContent=k==='v'?'Every Super Bowl’s audience':k==='r'?'Every Super Bowl’s household rating':'What 30 seconds of Super Bowl ads cost';
+  $('rtSbNote').textContent=k==='v'?'Average U.S. viewers, in millions, from Super Bowl I (January 1967) to LX (February 2026). Later games count streaming and Spanish-language broadcasts.':k==='r'?'The share of all U.S. TV households watching. The rating peaked in 1982 (49.1); the audience keeps growing because there are more households.':'The average price of a 30-second commercial, not adjusted for inflation, on a log scale.';
+  $('rtNet').innerHTML=Object.entries(NETC).map(([n,c])=>`<span style="display:inline-flex;align-items:center;gap:5px;margin-right:14px"><i style="width:10px;height:10px;border-radius:50%;background:${c};display:inline-block"></i>${n}</span>`).join('');
+  svg.onmousemove=e=>{const el=e.target.closest('[data-n]');if(!el){tip.hidden=true;return}const x=RT.sb.find(o=>o.n===+el.dataset.n);
+    tip.innerHTML=`<b>Super Bowl ${roman(x.n)}</b>, ${x.s+1}<br>${rtMatch(x)}<br>${esc(x.net)} · ${rtM(x.v)} viewers${x.r?` · rating ${x.r}`:''}${x.ad?`<br>30-second ad ${rtAd(x.ad)}`:''}${x.e==null?'':`<br>${x.e>=0?'+':''}${(x.e*100).toFixed(0)}% vs the trend of nearby Super Bowls`}`;tip.hidden=false;
+    const r=svg.getBoundingClientRect();tip.style.left=Math.min(e.clientX-r.left+14,r.width-240)+'px';tip.style.top=(e.clientY-r.top+14)+'px'};
+  svg.onmouseleave=()=>tip.hidden=true;svg.onclick=e=>{const el=e.target.closest('[data-n]');if(!el)return;const x=RT.sb.find(o=>o.n===+el.dataset.n);if(x.w)go(`season/${x.w}/${x.s}`)};
+}
+function drawRatWin(){
+  const d=RT.d,y0=2002,y1=RT.sb[RT.sb.length-1].s;
+  const ser=[['Super Bowl','var(--acc)',RT.sb.filter(x=>x.s>=y0).map(x=>[x.s,x.v])],['AFC title game','var(--c1)',d.conf.AFC.filter(x=>x[0]>=y0)],['Kickoff Game','var(--c2)',d.kick.map(k=>[k[0],k[4]])],['Sunday Night Football','var(--c3)',d.snf.map(s=>[s[0],s[1]])]];
+  const X=y=>60+(y-y0)/(y1-y0)*680,Y=v=>290-v/140*270,labs=[];
+  let g='';for(let v=0;v<=140;v+=20)g+=`<line x1="60" x2="760" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="54" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}M</text>`;
+  for(let y=y0;y<=y1;y+=4)g+=`<text x="${X(y)}" y="310" text-anchor="middle" font-size="12" fill="var(--mute)">${y}</text>`;
+  for(const [nm,col,p] of ser){if(!p.length)continue;const q=[...p].sort((a,b)=>a[0]-b[0]);let dd='',prev=null;for(const [y,v] of q){dd+=(prev!=null&&y===prev+1?'L':'M')+X(y).toFixed(1)+' '+Y(v).toFixed(1);prev=y}
+    g+=`<path d="${dd}" fill="none" stroke="${col}" stroke-width="2.5"/>`+q.map(([y,v])=>`<circle cx="${X(y).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3" fill="${col}"/>`).join('');
+    const l=q[q.length-1];labs.push({x:X(l[0])+6,y:Y(l[1])+4,nm,col})}
+  labs.sort((a,b)=>a.y-b.y);for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<14)labs[i].y=labs[i-1].y+14;
+  g+=labs.map(o=>`<text x="${o.x}" y="${o.y}" font-size="12" fill="${o.col}" stroke="var(--card)" stroke-width="3" paint-order="stroke">${o.nm}</text>`).join('');
+  for(let y=y0;y<=y1;y++)g+=`<rect data-y="${y}" x="${X(y)-12}" y="20" width="24" height="270" fill="transparent"/>`;
+  const svg=$('rtWin'),tip=$('rtWinTip');svg.innerHTML=g;
+  svg.onmousemove=e=>{const el=e.target.closest('[data-y]');if(!el){tip.hidden=true;return}const y=+el.dataset.y;
+    const ln=ser.map(([nm,,p])=>{const q=p.find(o=>o[0]===y);return q?`${nm}: ${rtM(q[1])}`:''}).filter(Boolean);if(!ln.length){tip.hidden=true;return}
+    tip.innerHTML=`<b>${y} season</b><br>${ln.join('<br>')}`;tip.hidden=false;const r=svg.getBoundingClientRect();tip.style.left=Math.min(e.clientX-r.left+14,r.width-240)+'px';tip.style.top=(e.clientY-r.top+14)+'px'};
+  svg.onmouseleave=()=>tip.hidden=true;
+}
+function drawRatTbl(){
+  const by=segv('rtSort'),rows=[...RT.sb].sort(by==='v'?(a,b)=>b.v-a.v:by==='e'?(a,b)=>(b.e??-9)-(a.e??-9):(a,b)=>b.s-a.s);
+  $('rtTbl').innerHTML=`<thead><tr><th class="l">Super Bowl</th><th>Played</th><th class="l">Result</th><th class="l">Network</th><th>Viewers</th><th>vs its era</th><th>Rating</th><th>Share</th><th>18–49</th><th>Halftime</th><th>30-sec ad</th></tr></thead><tbody>${rows.map(x=>`<tr data-k="${x.w}|${x.s}"><td class="l">${roman(x.n)}</td><td>${x.s+1}</td><td class="l">${rtMatch(x)}</td><td class="l">${esc(x.net)}</td><td>${rtM(x.v)}</td><td style="color:${x.e>=0?'var(--c3)':'var(--c2)'}">${x.e==null?'—':(x.e>=0?'+':'')+(x.e*100).toFixed(0)+'%'}</td><td>${x.r??'—'}</td><td>${x.sh??'—'}</td><td>${x.dr!=null?x.dr+'/'+x.ds:'—'}</td><td>${x.ht?rtM(x.ht):'—'}</td><td>${rtAd(x.ad)}</td></tr>`).join('')}</tbody>`;
 }
 
 /* ---------------- playoffs ---------------- */
