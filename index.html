@@ -110,7 +110,7 @@ footer{color:var(--mute);font-size:13px}
 @media(max-width:760px){.pick,.teams,.grid2{grid-template-columns:minmax(0,1fr)}.vs{padding:0;text-align:center}.tm.b{grid-template-columns:minmax(0,1fr) auto;text-align:left}.tm.b .sc{order:0}.facts,.facts.six{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.efig{height:320px}}
 </style>
 <script>/* bump DATA_V whenever a .json data file changes, so browsers fetch the new copy */
-const DATA_V='20261210l';</script>
+const DATA_V='20261210n';</script>
 </head>
 <body>
 <header class="band" style="padding-bottom:0"><div class="wrap">
@@ -310,7 +310,7 @@ const DATA_V='20261210l';</script>
 <p class="note" style="margin:0 0 8px" id="fnMapNote"></p>
 <div class="fig" id="fnMapFig" style="min-height:0;aspect-ratio:975/610;overflow:hidden;touch-action:pan-y"><svg id="fnMap" viewBox="0 0 975 610" role="img" aria-label="Map of modelled NFL fandom by county" style="cursor:grab"></svg><div class="tip" id="fnTip" hidden></div>
 <div style="position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:1"><button id="fnZin" aria-label="Zoom in" style="min-height:34px;width:34px;padding:0">+</button><button id="fnZout" aria-label="Zoom out" style="min-height:34px;width:34px;padding:0">−</button><button id="fnZ0" aria-label="Reset zoom" style="min-height:34px;width:34px;padding:0;font-size:13px">⟲</button></div></div>
-<p class="note">A model, not a survey. Each team’s local pull grows with its seasons in its home market and falls off fast with distance from its stadium; it is three times stronger inside the NFL’s 75-mile home territory and three times stronger across its home state (fans follow state lines). Teams that moved keep a fading pull where they used to play, as strong as the years they spent there (the Raiders and Rams in Los Angeles); a team that comes back finds those old years faded by its time away. Among each county’s Hispanic residents the Cowboys and Raiders pull twice as hard and the 49ers and Rams a little harder, phased in from 1970 to 1990. People born in another state keep part of the fanbase of the state they were born in, which carries Steelers, Bills and Packers fans to Florida and Arizona, and so do their children (counted from where the previous generation was born). Seven in ten of every county’s fans are not tied to geography: they split among all teams by each team’s titles, playoff wins and winning seasons. Those fade slowly, since fans won in the 1970s mostly stayed and passed the team on, and titles from before the TV era count a bit over half as much. So winners draw more but no dynasty runs away with the country. The settings were tuned to 131 check places read from fan-survey and follower maps and from fans’ own accounts of their area (the model gets 122), and checked against how teams rank by subreddit members, social-media followers, visits to team websites and TV draw: each team’s game audiences since 2014, and playoff games since 2002, against what their time slots, networks and opponents would bring (rank correlation 0.70, 0.64, 0.74 and 0.67; the TV ratings tab’s “Adjusted TV draw”). By TV market, the 2025 map was also checked against Google Trends search interest for each team since 2004 (a check, not an input): the most-searched team leads the model in 162 of 205 markets, holding 83% of the population, and team shares correlate at 0.80. Where they differ, Trends has home teams stronger at home (Bears 36% of Chicago’s searches, the model 23% of its fans; people search their own team for news and tickets), Baltimore for the Ravens (the model gives Washington the edge), St. Louis for the Chiefs (the model still has the departed Rams ahead), and the Cowboys leading across much of the South (Birmingham, Memphis, the Carolinas). Tap a county for its split. Population, Hispanic share and state of birth: U.S. Census Bureau and IPUMS USA, for each census from 1920 (Hispanic share by county from 2000; before that, the 2000 share scaled to the national share).</p></div>
+<p class="note">A model, not a survey. Each team’s local pull grows with its seasons in its home market (more slowly than the seasons: 90 seasons pull about twice as hard as 30, not three times) and falls off fast with distance from its stadium; it is twice as strong inside the NFL’s 75-mile home territory and three times stronger across its home state (fans follow state lines). Teams that moved keep a pull where they used to play, as strong as the years they spent there but never stronger than at their current home, fading by a tenth a year (the Raiders and Rams in Los Angeles); a team that comes back finds those old years faded by its time away. Among each county’s Hispanic residents the Cowboys and Raiders pull twice as hard and the 49ers and Rams a little harder, phased in from 1970 to 1990. People born in another state keep part of the fanbase of the state they were born in (less for a nearby state, whose pull the distance already covers: Washington’s fans from DC and Virginia live in Maryland’s DC suburbs, not Baltimore), which carries Steelers, Bills and Packers fans to Florida and Arizona, and so do their children (counted from where the previous generation was born). Seven in ten of every county’s fans are not tied to geography: they split among all teams by each team’s titles, playoff wins and winning seasons. Those fade slowly, since fans won in the 1970s mostly stayed and passed the team on, and titles from before the TV era count a bit over half as much. So winners draw more but no dynasty runs away with the country. The settings were tuned to 131 check places read from fan-survey and follower maps and from fans’ own accounts of their area (the model gets 122), and checked against how teams rank by subreddit members, social-media followers, visits to team websites and TV draw: each team’s game audiences since 2014, and playoff games since 2002, against what their time slots, networks and opponents would bring (rank correlation 0.71, 0.65, 0.77 and 0.69; the TV ratings tab’s “Adjusted TV draw”). By TV market, the 2025 map was also checked against Google Trends search interest for each team since 2004 (a check, not an input): the most-searched team leads the model in 163 of 205 markets, holding 83% of the population, and team shares correlate at 0.81. That check led to three of the changes above (tenure counting less, nearby transplants, old homes fading and capped), which put Baltimore with the Ravens. Where they still differ, Trends has home teams stronger at home (Bears 36% of Chicago’s searches, the model 25% of its fans; people search their own team for news and tickets), St. Louis for the Chiefs (the model keeps the departed Rams ahead: Los Angeles stayed loyal to its old teams for decades, St. Louis turned on the Rams, and one fade can’t fit both), and the Cowboys leading across much of the South (Birmingham, Memphis, the Carolinas), where the model has the nearest team; fixing that through the general settings cost too many check places. Tap a county for its split. Population, Hispanic share and state of birth: U.S. Census Bureau and IPUMS USA, for each census from 1920 (Hispanic share by county from 2000; before that, the 2000 share scaled to the national share).</p></div>
 <div class="card" id="fnCounty" style="margin-top:20px" hidden></div>
 <div class="grid2" style="margin-top:20px">
  <div class="card"><h2 id="fnTblH">Biggest fanbases</h2><p class="note" style="margin:0 0 8px">Every team that season by modelled fans (each county’s population times the team’s share there), with the counties and states where it is the favourite. Tap a team for its map.</p><div class="scroll" style="max-height:560px;overflow-y:auto"><table class="click" id="fnTbl"></table></div></div>
@@ -1299,7 +1299,7 @@ function drawSch(){
 //   split let one dynasty run away with the country).
 // Latino fans: among each county's Hispanic residents the teams in FNP.lat pull L^weight times harder,
 // phased in from 1970 to 1990 (the site owner's notes on Latino rooting habits; L tuned to the check counties and TV draw).
-const FNP={a1:1,a2:0,a3:0,a4:.2,d0:25,beta:3,lam:.7,nb:0,decay:.97,pw:.25,ws:.3,ht:3,hs:3,keep:.97,nd:.998,nh:0,tv:.6,nk:1.2,tp:.6,tg:2,L:2,lat:{DAL:1,SF:.5,OAK:1,LAR:.25}};
+const FNP={a1:.6,a2:0,a3:0,a4:.2,d0:25,beta:3,lam:.7,nb:0,decay:.95,pw:.25,ws:.3,ht:2,hs:3,keep:.97,nd:.998,nh:0,tv:.6,nk:1.2,tp:.6,tg:2,tm:300,gone:.9,nD:0,L:2,lat:{DAL:1,SF:.5,OAK:1,LAR:.25}};
 const FN={d:null,cache:{},team:'',y:0,sel:null};
 function fnLoc(id,y){const r=FN.d.loc[id];if(!r)return null;let c=null;for(const x of r){if(x[0]>y)break;c=x}return c||r[0]}
 function fnMiles(la1,lo1,la2,lo2){const k=Math.PI/180,dx=(lo2-lo1)*k*Math.cos((la1+la2)/2*k),dy=(la2-la1)*k;return 3959*Math.sqrt(dx*dx+dy*dy)}
@@ -1352,7 +1352,7 @@ function fnModel(y){
     const pv=(pvr[t.id]||0)*Math.max(0,Math.min(1,(y-1960)/40));
     const A=Math.exp(FNP.a1*Math.log(1+cur.n)+FNP.a2*f.tw+FNP.a3*f.form+FNP.a4*pv);
     // a former home keeps the pull the team built there (its own seasons), fading each year since it left, and its state
-    const old=f.homes.filter(h=>h!==cur).map(h=>({lat:h.lat,lon:h.lon,st:fnState(h.lat,h.lon),w:Math.pow(FNP.keep,y-h.last)*Math.min(1,h.n/15)*Math.pow((1+h.n)/(1+cur.n),FNP.a1)})).filter(h=>h.w>.02);
+    const old=f.homes.filter(h=>h!==cur).map(h=>({lat:h.lat,lon:h.lon,st:fnState(h.lat,h.lon),w:Math.pow(FNP.gone||FNP.keep,y-h.last)*Math.min(1,h.n/15)*Math.pow(FNP.gone?Math.min(1,(1+h.n)/(1+cur.n)):(1+h.n)/(1+cur.n),FNP.a1)})).filter(h=>h.w>.02);
     tm.push({id:t.id,lat:c[1],lon:c[2],st:fnState(c[1],c[2]),yrs:cur.n,tw:f.tw,tn:f.tn,form:f.form,pv,A,old})}
   const nat=tm.map(t=>Math.pow(1+t.tn,FNP.nk)*Math.exp(FNP.a4*t.pv)),ns=nat.reduce((a,b)=>a+b,0);
   // Latino fans: the teams in FNP.lat pull harder among each county's Hispanic residents (phased in 1970-1990)
@@ -1361,11 +1361,17 @@ function fnModel(y){
   const n=tm.length,C=FN.c,sh=new Float32Array(C.length*n),fans=new Float64Array(n),won=new Int32Array(n),top=new Int16Array(C.length);
   const P=C.map((c,i)=>fnPop(i,y)),H=C.map((c,i)=>fnHisp(i,y));
   const u=new Float64Array(n),g=d=>Math.pow(d+FNP.d0,-FNP.beta);
+  // national following: spread by population, thinning slowly with distance (half strength at nD miles) when nD is set;
+  // each team keeps its national total
+  let NK=null;if(FNP.nD){NK=new Float32Array(C.length*n);const Z=new Float64Array(n);
+    C.forEach((c,i)=>{for(let j=0;j<n;j++){const d=fnMiles(c.lat,c.lon,tm[j].lat,tm[j].lon),k=1/(1+(d/FNP.nD)**2);NK[i*n+j]=k;Z[j]+=k*P[i]}});
+    const tot0=P.reduce((a,b)=>a+b,0);for(let i=0;i<C.length;i++)for(let j=0;j<n;j++)NK[i*n+j]*=tot0/Z[j]}
   C.forEach((c,i)=>{let su=0,sL=0;for(let j=0;j<n;j++){const t=tm[j],d=fnMiles(c.lat,c.lon,t.lat,t.lon);
       let v=g(d)*(d<75?FNP.ht:1)*(c.st===t.st?FNP.hs:1);for(const h of t.old)v+=h.w*g(fnMiles(c.lat,c.lon,h.lat,h.lon))*(c.st===h.st?FNP.hs:1);
       u[j]=t.A*v;su+=u[j];sL+=u[j]*lm[j]}
-    const h=H[i];let b=0,bv=-1;
-    for(let j=0;j<n;j++){const gen=(1-FNP.lam)*u[j]/su+FNP.lam*nat[j]/ns,lat=(1-FNP.lam)*u[j]*lm[j]/sL+FNP.lam*natL[j]/nsL;
+    const h=H[i];let b=0,bv=-1,nsI=ns,nsLI=nsL;
+    if(NK){nsI=0;nsLI=0;for(let j=0;j<n;j++){nsI+=nat[j]*NK[i*n+j];nsLI+=natL[j]*NK[i*n+j]}}
+    for(let j=0;j<n;j++){const k=NK?NK[i*n+j]:1,gen=(1-FNP.lam)*u[j]/su+FNP.lam*nat[j]*k/nsI,lat=(1-FNP.lam)*u[j]*lm[j]/sL+FNP.lam*natL[j]*k/nsLI;
       const v=(1-h)*gen+h*lat;sh[i*n+j]=v;fans[j]+=v*P[i];if(v>bv){bv=v;b=j}}
     top[i]=b;won[b]++});
   // transplants: residents born in another state keep part of the fanbase of the state they were born in (Census and
@@ -1374,8 +1380,11 @@ function fnModel(y){
     const s0={};C.forEach((c,i)=>{const o=s0[c.st]||(s0[c.st]={pop:0,f:new Float64Array(n)});o.pop+=P[i];for(let j=0;j<n;j++)o.f[j]+=sh[i*n+j]*P[i]});
     for(const o of Object.values(s0))if(o.pop)for(let j=0;j<n;j++)o.f[j]/=o.pop;
     // their children count too: the parents' generation is the birthplace mix 25 years earlier, weighted tg
+    // a mover from a nearby state (population centres within tm miles) is already counted by the local pull: weight (miles/tm)^2
+    const sc0={};if(FNP.tm){C.forEach((c,i)=>{const o=sc0[c.st]||(sc0[c.st]={p:0,la:0,lo:0});o.p+=P[i];o.la+=c.lat*P[i];o.lo+=c.lon*P[i]});for(const o of Object.values(sc0)){o.la/=o.p;o.lo/=o.p}}
+    const near=(a,b)=>{if(!FNP.tm||!sc0[a]||!sc0[b]||!sc0[a].p||!sc0[b].p)return 1;const d=fnMiles(sc0[a].la,sc0[a].lo,sc0[b].la,sc0[b].lo);return Math.min(1,(d/FNP.tm)**2)};
     const mix={};for(const k in s0){let o=0;const v=new Float64Array(n),bl=[...fnBirth(k,y),...fnBirth(k,y-25).map(([b,w])=>[b,w*FNP.tg])];
-      const sc=Math.min(1,.85/Math.max(1e-9,bl.reduce((a,x)=>a+x[1],0)));for(const [b,w0] of bl){const w=w0*sc;const src=s0[b];if(!src||!src.pop)continue;o+=w;for(let j=0;j<n;j++)v[j]+=w*src.f[j]}mix[k]={o,v}}
+      const sc=Math.min(1,.85/Math.max(1e-9,bl.reduce((a,x)=>a+x[1],0)));for(const [b,w0] of bl){const w=w0*sc*near(k,b);const src=s0[b];if(!src||!src.pop)continue;o+=w;for(let j=0;j<n;j++)v[j]+=w*src.f[j]}mix[k]={o,v}}
     fans.fill(0);won.fill(0);
     C.forEach((c,i)=>{const m=mix[c.st];let b=0,bv=-1;for(let j=0;j<n;j++){const v=(1-FNP.tp*m.o)*sh[i*n+j]+FNP.tp*m.v[j];sh[i*n+j]=v;fans[j]+=v*P[i];if(v>bv){bv=v;b=j}}top[i]=b;won[b]++});
   }
