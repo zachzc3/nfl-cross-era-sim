@@ -110,7 +110,7 @@ footer{color:var(--mute);font-size:13px}
 @media(max-width:760px){.pick,.teams,.grid2{grid-template-columns:minmax(0,1fr)}.vs{padding:0;text-align:center}.tm.b{grid-template-columns:minmax(0,1fr) auto;text-align:left}.tm.b .sc{order:0}.facts,.facts.six{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.efig{height:320px}}
 </style>
 <script>/* bump DATA_V whenever a .json data file changes, so browsers fetch the new copy */
-const DATA_V='20261210a';</script>
+const DATA_V='20261210b';</script>
 </head>
 <body>
 <header class="band" style="padding-bottom:0"><div class="wrap">
@@ -300,13 +300,16 @@ const DATA_V='20261210a';</script>
 
 <main class="band" style="padding-top:0" id="vFan" hidden><div class="wrap">
 <div class="ectl">
-  <div class="sm"><label for="fnYear">Season</label><select id="fnYear"></select></div>
-  <div class="grow"><label for="fnTeam">Team</label><select id="fnTeam"><option value="">Every team: each county’s favourite</option></select></div>
+  <div><label>Show</label><div class="seg" id="fnShow"><button data-v="lead" aria-pressed="true">Who leads each county</button><button data-v="team" aria-pressed="false">One team’s fans</button></div></div>
+  <div class="grow"><label for="fnTeam">Team</label><select id="fnTeam"></select></div>
+  <div><label for="fnFade" style="display:flex;gap:6px;align-items:center;min-height:40px;margin-top:22px;cursor:pointer"><input type="checkbox" id="fnFade" checked> Fade close races</label></div>
 </div>
 <section class="board" style="margin-top:16px"><div class="facts six" id="fnFacts"></div></section>
 <div class="card" style="margin-top:20px"><h2 id="fnMapH">Every county’s favourite team</h2>
+<div style="display:flex;gap:12px;align-items:center;margin:8px 0 6px"><button id="fnPlay" style="min-width:84px" aria-label="Play through the seasons">▶ Play</button><label for="fnYr" style="margin:0">Season</label><input type="range" id="fnYr" min="1920" max="2026" value="2026" style="flex:1"><b id="fnYrL" style="font:600 22px 'Barlow Condensed';min-width:52px;text-align:right">2026</b></div>
 <p class="note" style="margin:0 0 8px" id="fnMapNote"></p>
-<div class="fig" id="fnMapFig" style="min-height:0;aspect-ratio:975/610"><svg id="fnMap" viewBox="0 0 975 610" role="img" aria-label="Map of modelled NFL fandom by county"></svg><div class="tip" id="fnTip" hidden></div></div>
+<div class="fig" id="fnMapFig" style="min-height:0;aspect-ratio:975/610;overflow:hidden;touch-action:pan-y"><svg id="fnMap" viewBox="0 0 975 610" role="img" aria-label="Map of modelled NFL fandom by county" style="cursor:grab"></svg><div class="tip" id="fnTip" hidden></div>
+<div style="position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:1"><button id="fnZin" aria-label="Zoom in" style="min-height:34px;width:34px;padding:0">+</button><button id="fnZout" aria-label="Zoom out" style="min-height:34px;width:34px;padding:0">−</button><button id="fnZ0" aria-label="Reset zoom" style="min-height:34px;width:34px;padding:0;font-size:13px">⟲</button></div></div>
 <p class="note">A model, not a survey. Each team’s pull grows with its seasons in its home market and its record and titles over the decades (recent ones count most), and falls off fast with distance from its stadium; it is five times stronger inside the NFL’s 75-mile home territory and three times stronger across its home state (fans follow state lines). Teams that moved keep a fading pull where they used to play (the Raiders and Rams in Los Angeles). A quarter of every county follows the league’s great franchises wherever they play, split by record and titles and by Wikipedia page views beyond what results and market size explain. The settings were tuned to 83 check counties read from fan-survey and follower maps, of which the model gets 79. Tap a county for its split. Population: U.S. Census Bureau 2020 estimates, held fixed for every season.</p></div>
 <div class="card" id="fnCounty" style="margin-top:20px" hidden></div>
 <div class="grid2" style="margin-top:20px">
@@ -1148,33 +1151,56 @@ function fnModel(y){
   return FN.cache[y]={y,tm,n,sh,fans,won,top,st,stw,tot};
 }
 function setupFan(){
-  const ys=[];for(let y=M.lastSeason;y>=M.firstSeason;y--)ys.push(y);$('fnYear').innerHTML=ys.map(y=>`<option>${y}</option>`).join('');
-  teamOptions($('fnTeam'));
-  const nav=()=>go('fanbase/'+$('fnYear').value+($('fnTeam').value?'/'+$('fnTeam').value:''));
-  $('fnYear').onchange=nav;$('fnTeam').onchange=nav;
+  teamOptions($('fnTeam'));$('fnTeam').value='DAL';FN.pick='DAL';FN.vb=[0,0,975,610];
+  const url=()=>'fanbase/'+FN.y+(FN.team?'/'+FN.team:'');
+  $('fnTeam').onchange=()=>{FN.pick=$('fnTeam').value;go('fanbase/'+FN.y+'/'+FN.pick)};
+  seg('fnShow',v=>go('fanbase/'+FN.y+(v==='team'?'/'+FN.pick:'')));
+  $('fnFade').onchange=()=>fnPaint();
+  const yr=$('fnYr');yr.min=M.firstSeason;yr.max=M.lastSeason;
+  yr.oninput=()=>{fnStop();FN.y=+yr.value;fnPaint()};
+  yr.onchange=()=>go(url());
+  $('fnPlay').onclick=()=>{if(FN.timer){fnStop();go(url());return}
+    if(FN.y>=M.lastSeason)FN.y=M.firstSeason-1;$('fnPlay').textContent='❚❚ Pause';
+    FN.timer=setInterval(()=>{if(FN.y>=M.lastSeason){fnStop();go(url());return}FN.y++;fnPaint()},170)};
   const pickT=e=>{const tr=e.target.closest('[data-t]');if(tr)go('fanbase/'+FN.y+'/'+tr.dataset.t)};
   $('fnTbl').onclick=pickT;$('fnStates').onclick=pickT;$('fnCounty').onclick=pickT;
   $('fnChart').onclick=e=>{const el=e.target.closest('[data-y]');if(el)go('fanbase/'+el.dataset.y+(FN.team?'/'+FN.team:''))};
+  // zoom: buttons, Ctrl/⌘ + wheel or pinch; drag to pan
+  const svg=$('fnMap'),setVB=()=>svg.setAttribute('viewBox',FN.vb.map(v=>v.toFixed(1)).join(' '));
+  const zoom=(k,cx,cy)=>{let [x,y,w,h]=FN.vb;const nw=Math.min(975,Math.max(975/12,w/k)),nh=nw*610/975;
+    cx=cx??x+w/2;cy=cy??y+h/2;x=cx-(cx-x)*nw/w;y=cy-(cy-y)*nh/h;
+    FN.vb=[Math.max(0,Math.min(975-nw,x)),Math.max(0,Math.min(610-nh,y)),nw,nh];setVB()};
+  const pt=e=>{const r=svg.getBoundingClientRect();return [FN.vb[0]+(e.clientX-r.left)/r.width*FN.vb[2],FN.vb[1]+(e.clientY-r.top)/r.height*FN.vb[3]]};
+  $('fnZin').onclick=()=>zoom(1.6);$('fnZout').onclick=()=>zoom(1/1.6);$('fnZ0').onclick=()=>{FN.vb=[0,0,975,610];setVB()};
+  svg.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const [cx,cy]=pt(e);zoom(e.deltaY<0?1.25:1/1.25,cx,cy)},{passive:false});
+  let drag=null;
+  svg.addEventListener('pointerdown',e=>{if(FN.vb[2]>=975)return;drag={x:e.clientX,y:e.clientY,vb:[...FN.vb],moved:false}});
+  window.addEventListener('pointermove',e=>{if(!drag)return;const r=svg.getBoundingClientRect(),dx=(e.clientX-drag.x)/r.width*drag.vb[2],dy=(e.clientY-drag.y)/r.height*drag.vb[3];
+    if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>4)drag.moved=true;
+    FN.vb=[Math.max(0,Math.min(975-drag.vb[2],drag.vb[0]-dx)),Math.max(0,Math.min(610-drag.vb[3],drag.vb[1]-dy)),drag.vb[2],drag.vb[3]];setVB()});
+  window.addEventListener('pointerup',()=>{if(drag&&drag.moved)FN.noClick=true;drag=null});
 }
+function fnStop(){if(FN.timer){clearInterval(FN.timer);FN.timer=null}$('fnPlay').textContent='▶ Play'}
 async function routeFan(p){
   if(!FN.d){$('fnMapNote').textContent='Loading the county map…';
     try{const [d,topo,g]=await Promise.all([J('fanbase.json'),J('counties.json'),geoBase()]);
       const pth=d3.geoPath(g.proj),feats=topojson.feature(topo,topo.objects.counties).features;
-      FN.d=d;FN.c=[];FN.stOf={};const paths=[];
+      FN.d=d;FN.c=[];FN.stOf={};const paths=[];FN.proj=g.proj;
       for(const f of feats){const pop=d.pop[f.id];const pd=pth(f);if(!pd||pop==null)continue;const [lon,lat]=d3.geoCentroid(f);
         paths.push(`<path d="${pd}" data-i="${FN.c.length}"/>`);FN.c.push({id:f.id,nm:f.properties.name,st:f.id.slice(0,2),lat,lon,pop})}
       FN.stn={};for(const f of topojson.feature(topo,topo.objects.states).features)FN.stn[f.id]=f.properties.name;
       const mesh=pth(topojson.mesh(topo,topo.objects.states,(a,b)=>a!==b));
-      $('fnMap').innerHTML=`<g id="fnC" stroke-width=".25">${paths.join('')}</g><path d="${mesh}" fill="none" stroke="var(--card)" stroke-width="1.1" pointer-events="none"/><g id="fnPins"></g>`;
+      $('fnMap').innerHTML=`<g id="fnC" stroke-width=".3">${paths.join('')}</g><path d="${mesh}" fill="none" stroke="var(--card)" stroke-width="1.1" vector-effect="non-scaling-stroke" pointer-events="none"/><g id="fnPins"></g>`;
       FN.els=[...$('fnC').children];
       const svg=$('fnMap'),tip=$('fnTip');
       svg.onmousemove=e=>{const el=e.target.closest('[data-i]');if(!el){tip.hidden=true;return}const i=+el.dataset.i;tip.innerHTML=fnCountyTip(i);tip.hidden=false;
         const r=svg.getBoundingClientRect();tip.style.left=Math.min(e.clientX-r.left+14,r.width-260)+'px';tip.style.top=(e.clientY-r.top+14)+'px'};
       svg.onmouseleave=()=>tip.hidden=true;
-      svg.onclick=e=>{const el=e.target.closest('[data-i]');if(el){FN.sel=+el.dataset.i;drawFanCounty();$('fnCounty').scrollIntoView({behavior:'smooth',block:'nearest'})}};
+      svg.onclick=e=>{if(FN.noClick){FN.noClick=false;return}const el=e.target.closest('[data-i]');if(el){FN.sel=+el.dataset.i;drawFanCounty();$('fnCounty').scrollIntoView({behavior:'smooth',block:'nearest'})}};
     }catch(e){$('fnMapNote').textContent='Could not load the map: '+e.message;console.error(e);return}}
   const y=Math.min(Math.max(+p[0]||M.lastSeason,M.firstSeason),M.lastSeason);
-  FN.y=y;$('fnYear').value=y;FN.team=p[1]&&SX[p[1]+'|'+y]&&FN.d.loc[p[1]]?p[1]:'';$('fnTeam').value=FN.team;
+  fnStop();FN.y=y;FN.team=p[1]&&TM[p[1]]&&FN.d.loc[p[1]]?p[1]:'';if(FN.team){FN.pick=FN.team;$('fnTeam').value=FN.team}
+  setSeg('fnShow',FN.team?'team':'lead');
   drawFan();
 }
 const fnPct=v=>(v*100).toFixed(v<.1?1:0)+'%';
@@ -1185,22 +1211,33 @@ function drawFanCounty(){
   const box=$('fnCounty');if(FN.sel==null){box.hidden=true;return}const c=FN.c[FN.sel];box.hidden=false;
   box.innerHTML=`<h2>${esc(c.nm)}, ${esc(FN.stn[c.st]||'')} in ${FN.y}</h2><p class="note" style="margin:0 0 8px">Population ${c.pop.toLocaleString()} (2020). The modelled split of its fans; tap a team for its map.</p><div class="scroll"><table class="click"><thead><tr><th>#</th><th class="l">Team</th><th>Share</th><th>Miles away</th></tr></thead><tbody>${fnSplit(FN.sel,10).map(([id,v],i)=>{const L=fnLoc(id,FN.y);return `<tr data-t="${id}"><td>${i+1}</td><td class="l">${lg(id,FN.y)}${esc(tname(id,FN.y))}</td><td>${fnPct(v)}</td><td>${Math.round(fnMiles(c.lat,c.lon,L[1],L[2])).toLocaleString()}</td></tr>`}).join('')}</tbody></table></div>`;
 }
-function drawFan(){
-  const m=fnModel(FN.y),y=FN.y,ix={};m.tm.forEach((t,j)=>ix[t.id]=j);
-  const j0=FN.team?ix[FN.team]:-1;
-  // map
-  if(j0<0){FN.els.forEach((el,i)=>{const col=TM[m.tm[m.top[i]].id]?.c1||'#888';el.setAttribute('fill',col);el.setAttribute('stroke',col);el.removeAttribute('fill-opacity')})}
-  else{const col=TM[FN.team].c1;let mx=0;for(let i=0;i<FN.c.length;i++)mx=Math.max(mx,m.sh[i*m.n+j0]);
-    FN.els.forEach((el,i)=>{const v=m.sh[i*m.n+j0];el.setAttribute('fill',col);el.setAttribute('fill-opacity',(.06+.94*Math.sqrt(v/mx)).toFixed(3));el.setAttribute('stroke','none')})}
-  geoBase().then(g=>{$('fnPins').innerHTML=m.tm.map(t=>{const xy=g.proj([t.lon,t.lat]);if(!xy)return'';const on=t.id===FN.team;return `<circle cx="${xy[0].toFixed(1)}" cy="${xy[1].toFixed(1)}" r="${on?5:3}" fill="#fff" stroke="#111" stroke-width="1.2" pointer-events="none"/>`}).join('')});
-  $('fnMapH').textContent=j0<0?`Every county’s favourite team, ${y}`:`${tname(FN.team,y)} fans, ${y}`;
-  $('fnMapNote').textContent=j0<0?`${m.n} teams. Each county is shaded in the colour of the team with the largest modelled share of its fans; white dots are home stadiums.`:`Darker shading is a larger share of the county’s fans (strongest county ${fnPct(Math.max(...FN.c.map((c,i)=>m.sh[i*m.n+j0])))}).`;
-  // facts
+function fnPaint(){
+  // the map, its heading and the facts: all that changes while the season slider plays
+  const m=fnModel(FN.y),y=FN.y,n=m.n,ix={};m.tm.forEach((t,j)=>ix[t.id]=j);
+  const team=FN.team&&ix[FN.team]!=null?FN.team:'',j0=team?ix[team]:-1,fade=$('fnFade').checked;
+  $('fnYr').value=y;$('fnYrL').textContent=y;
+  if(FN.team&&!team){// the chosen team didn't play this season
+    FN.els.forEach(el=>{el.setAttribute('fill','#888');el.setAttribute('fill-opacity','.08');el.setAttribute('stroke','none')});$('fnPins').innerHTML='';
+    $('fnMapH').textContent=`${TM[FN.team].nm}: no season in ${y}`;$('fnMapNote').textContent=`The franchise played from ${TM[FN.team].first}. Move the slider, or switch to who leads each county.`;$('fnFacts').innerHTML='';return {m,ord:[...m.tm.keys()].sort((a,b)=>m.fans[b]-m.fans[a])}}
+  if(j0<0){FN.els.forEach((el,i)=>{let a=0,b=0;for(let j=0;j<n;j++){const v=m.sh[i*n+j];if(v>a){b=a;a=v}else if(v>b)b=v}
+      const col=TM[m.tm[m.top[i]].id]?.c1||'#888',op=fade?.16+.84*Math.min(1,Math.pow((a-b)/.45,.8)):1;
+      el.setAttribute('fill',col);el.setAttribute('fill-opacity',op.toFixed(3));el.setAttribute('stroke',col);el.setAttribute('stroke-opacity',op.toFixed(3))})}
+  else{const col=TM[team].c1;let mx=0;for(let i=0;i<FN.c.length;i++)mx=Math.max(mx,m.sh[i*n+j0]);
+    FN.els.forEach((el,i)=>{const v=m.sh[i*n+j0];let op=.05+.95*Math.sqrt(v/mx);
+      if(fade&&m.top[i]!==j0)op*=.55;
+      el.setAttribute('fill',col);el.setAttribute('fill-opacity',op.toFixed(3));el.setAttribute('stroke','none')})}
+  $('fnPins').innerHTML=m.tm.map(t=>{const xy=FN.proj([t.lon,t.lat]);if(!xy)return'';const on=t.id===team;return `<circle cx="${xy[0].toFixed(1)}" cy="${xy[1].toFixed(1)}" r="${on?5:3.2}" fill="${on?TM[t.id].c1:'#fff'}" stroke="${on?'#fff':'#111'}" stroke-width="1.2" vector-effect="non-scaling-stroke" pointer-events="none"/>`}).join('');
+  $('fnMapH').textContent=j0<0?`Who leads each county, ${y}`:`${tname(team,y)} fans, ${y}`;
+  $('fnMapNote').textContent=(j0<0?`${n} teams. Each county in the colour of the team with the most modelled fans there`+(fade?'; paler counties are close races.':'.'):`Darker is a larger share of the county’s fans (strongest county ${fnPct(Math.max(...FN.c.map((c,i)=>m.sh[i*n+j0])))})`+(fade?'; counties it doesn’t lead are paler.':'.'))+' Dots mark the stadiums. Hover a county for its top three; tap one for its split. Zoom with + and −, or Ctrl/⌘ + scroll; drag to move around.';
   const ord=[...m.tm.keys()].sort((a,b)=>m.fans[b]-m.fans[a]);
   if(j0<0){const b=ord[0],w=[...m.tm.keys()].sort((a,c)=>m.won[c]-m.won[a])[0];
-    $('fnFacts').innerHTML=[[m.n,'Teams'],[esc(nick(tname(m.tm[b].id,y))),'Biggest fanbase'],[fnPct(m.fans[b]/m.tot),'Its share of the country'],[esc(nick(tname(m.tm[w].id,y))),'Most counties'],[m.won[w].toLocaleString(),'Counties it leads'],[FN.c.length.toLocaleString(),'Counties mapped']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')}
+    $('fnFacts').innerHTML=[[n,'Teams'],[esc(nick(tname(m.tm[b].id,y))),'Biggest fanbase'],[fnPct(m.fans[b]/m.tot),'Its share of the country'],[esc(nick(tname(m.tm[w].id,y))),'Most counties'],[m.won[w].toLocaleString(),'Counties it leads'],[FN.c.length.toLocaleString(),'Counties mapped']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')}
   else{const t=m.tm[j0],home=FN.c.reduce((b,c,i)=>{const d=fnMiles(c.lat,c.lon,t.lat,t.lon);return d<b[0]?[d,i]:b},[1e9,0])[1];
-    $('fnFacts').innerHTML=[[`${ord.indexOf(j0)+1} of ${m.n}`,'Fanbase rank'],[fnM(m.fans[j0]),'Modelled fans'],[fnPct(m.fans[j0]/m.tot),'Share of the country'],[m.won[j0].toLocaleString(),'Counties it leads'],[m.stw[j0],'States it leads'],[fnPct(m.sh[home*m.n+j0]),'Share at home ('+esc(FN.c[home].nm)+')']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')}
+    $('fnFacts').innerHTML=[[`${ord.indexOf(j0)+1} of ${n}`,'Fanbase rank'],[fnM(m.fans[j0]),'Modelled fans'],[fnPct(m.fans[j0]/m.tot),'Share of the country'],[m.won[j0].toLocaleString(),'Counties it leads'],[m.stw[j0],'States it leads'],[fnPct(m.sh[home*n+j0]),'Share at home ('+esc(FN.c[home].nm)+')']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')}
+  return {m,ord};
+}
+function drawFan(){
+  const {m,ord}=fnPaint(),y=FN.y;
   // tables
   $('fnTblH').textContent=`Biggest fanbases, ${y}`;
   $('fnTbl').innerHTML=`<thead><tr><th>#</th><th class="l">Team</th><th>Fans</th><th>Share</th><th>Counties</th><th>States</th><th>Years home</th><th>Titles</th></tr></thead><tbody>${ord.map((j,i)=>{const t=m.tm[j];return `<tr data-t="${t.id}" class="${t.id===FN.team?'sel':''}"><td>${i+1}</td><td class="l">${lg(t.id,y)}${esc(tname(t.id,y))}</td><td>${fnM(m.fans[j])}</td><td>${fnPct(m.fans[j]/m.tot)}</td><td>${m.won[j]}</td><td>${m.stw[j]||''}</td><td>${t.yrs}</td><td>${S.filter(r=>r.id===t.id&&r.s<=y&&r.champ).length||''}</td></tr>`}).join('')}</tbody>`;
