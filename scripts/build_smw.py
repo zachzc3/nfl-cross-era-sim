@@ -283,11 +283,37 @@ if os.path.exists(CH):
         out.append([g[0], g[1], g[3], g[2], float(v), net, int(w) and not g[7], pages[g[0]]])
         nch += 1
     print('charts', nch, 'games', file=sys.stderr)
+# ---- 2001-02 to 2011-12 playoffs: one table in a 2012 article (raw/smw/playoffs02.html); Super Bowls left to Wikipedia
+PO = os.path.join(ROOT, 'raw', 'smw', 'playoffs02.html')
+if os.path.exists(PO):
+    ai = len(arts)
+    arts.append(['2002–12', 'NFL playoffs numbers game (ratings and viewership dating back to ’02)',
+                 'https://www.sportsmediawatch.com/2012/02/nfl-playoffs-numbers-game-ratings-and-viewership-dating-back-to-02/'])
+    npo = 0; day = None
+    for r in re.findall(r'<tr[^>]*>(.*?)</tr>', open(PO, encoding='utf8').read(), re.S):
+        c = [re.sub(r'<[^>]+>|\s+', ' ', x).strip() for x in re.findall(r'<t[dh][^>]*>(.*?)</t[dh]>', r, re.S)]
+        dm = re.match(r'\w+\.,\s*(\d+)/(\d+)/(\d+)', c[0]) if c else None
+        if dm:
+            day = date(2000 + int(dm.group(3)), int(dm.group(1)), int(dm.group(2))); c = c[1:]
+        if len(c) != 5 or not day:
+            continue
+        m = re.match(r'([A-Z]+)\s+\d+\s*,\s*([A-Z]+)\s+\d+', c[1]); v = c[4].replace(',', '')
+        if not m or not v.isdigit():
+            continue
+        a, b = ABBR[m.group(1)], ABBR[m.group(2)]
+        cand = [g for g in games if g[0] == season_of(day) and g[2] == b and g[3] == a
+                and abs((date.fromisoformat(g[1]) - day).days) <= 3 and g[7] in 'wdc' and g[7]]
+        if len(cand) != 1:
+            stats['playoff rows unmatched'] += 1
+            continue
+        g = cand[0]
+        out.append([g[0], g[1], a, b, int(v) / 1000, c[2], False, ai]); npo += 1
+    print('playoffs 2002-12', npo, 'games', file=sys.stderr)
 out.sort(key=lambda o: (o[1], o[3]))
 json.dump({'g': out, 'a': arts}, open(os.path.join(ROOT, 'smw.json'), 'w', encoding='utf8'), separators=(',', ':'), ensure_ascii=False)
 print(dict(stats), 'dropped', dropped, 'games', len(out), 'articles', len(arts), file=sys.stderr)
 for s in sorted({o[0] for o in out}):
-    print(s, sum(1 for o in out if o[0] == s), 'of', len(by_season[s]), 'games', file=sys.stderr)
+    print(s, sum(1 for o in out if o[0] == s), 'of', sum(1 for g in games if g[0] == s), 'games', file=sys.stderr)
 if '--ctx' in sys.argv:
     for o in out:
         if o[2] in sys.argv or o[3] in sys.argv:
