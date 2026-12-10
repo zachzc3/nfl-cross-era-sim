@@ -310,7 +310,7 @@ const DATA_V='20261210b';</script>
 <p class="note" style="margin:0 0 8px" id="fnMapNote"></p>
 <div class="fig" id="fnMapFig" style="min-height:0;aspect-ratio:975/610;overflow:hidden;touch-action:pan-y"><svg id="fnMap" viewBox="0 0 975 610" role="img" aria-label="Map of modelled NFL fandom by county" style="cursor:grab"></svg><div class="tip" id="fnTip" hidden></div>
 <div style="position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:1"><button id="fnZin" aria-label="Zoom in" style="min-height:34px;width:34px;padding:0">+</button><button id="fnZout" aria-label="Zoom out" style="min-height:34px;width:34px;padding:0">−</button><button id="fnZ0" aria-label="Reset zoom" style="min-height:34px;width:34px;padding:0;font-size:13px">⟲</button></div></div>
-<p class="note">A model, not a survey. Each team’s pull grows with its seasons in its home market and its record and titles over the decades (recent ones count most), and falls off fast with distance from its stadium; it is five times stronger inside the NFL’s 75-mile home territory and three times stronger across its home state (fans follow state lines). Teams that moved keep a fading pull where they used to play (the Raiders and Rams in Los Angeles). A quarter of every county follows the league’s great franchises wherever they play, split by record and titles and by Wikipedia page views beyond what results and market size explain. The settings were tuned to 83 check counties read from fan-survey and follower maps, of which the model gets 79. Tap a county for its split. Population: U.S. Census Bureau 2020 estimates, held fixed for every season.</p></div>
+<p class="note">A model, not a survey. Each team’s local pull grows with its seasons in its home market and falls off fast with distance from its stadium; it is five times stronger inside the NFL’s 75-mile home territory and three times stronger across its home state (fans follow state lines). Teams that moved keep a fading pull where they used to play (the Raiders and Rams in Los Angeles). A fifth of every county follows the league’s winners wherever they play, split by titles, playoff wins and winning seasons (fading over a generation, so a 1950s dynasty no longer counts much by 1980) and by Wikipedia page views beyond what results and market size explain. The settings were tuned to 83 check counties read from fan-survey and follower maps, of which the model gets 78. Tap a county for its split. Population: U.S. Census Bureau 2020 estimates, held fixed for every season.</p></div>
 <div class="card" id="fnCounty" style="margin-top:20px" hidden></div>
 <div class="grid2" style="margin-top:20px">
  <div class="card"><h2 id="fnTblH">Biggest fanbases</h2><p class="note" style="margin:0 0 8px">Every team that season by modelled fans (each county’s population times the team’s share there), with the counties and states where it is the favourite. Tap a team for its map.</p><div class="scroll" style="max-height:560px;overflow-y:auto"><table class="click" id="fnTbl"></table></div></div>
@@ -1094,12 +1094,14 @@ function drawSch(){
 }
 
 /* ---------------- fanbase ---------------- */
-// Model knobs. Pull A = exp(a1·ln(1+seasons in home market) + a2·record and titles over the decades (decay, ch)
-//   + a3·last five seasons' Elo + a4·Wikipedia page-view popularity beyond results).
+// Model knobs. Pull A = exp(a1·ln(1+seasons in home market) + a2·success + a3·last five seasons' Elo
+//   + a4·Wikipedia page-view popularity beyond results); a2 and a3 were tuned to zero.
+// Success sums each season's title (1), playoff wins (pw each) and winning record (ws × the win margin, losing counts 0),
+// at decay per year of age, so a dynasty fades over a generation and losing decades don't cancel titles.
 // Local reach: A·(miles+d0)^-beta from the current home, times ht inside the NFL's 75-mile home territory and hs in the
 // home state; former homes keep a fading share (keep per year since the team left, full after 15 seasons there).
-// National pull: lam of every county split by A^kap.
-const FNP={a1:.75,a2:.1,a3:0,a4:.1,d0:25,beta:3,lam:.25,nb:.3,decay:.98,ch:.3,ht:5,hs:3,keep:.97};
+// National pull: lam of every county split by exp(nb·success + a4·popularity).
+const FNP={a1:.8,a2:0,a3:0,a4:.2,d0:25,beta:3,lam:.2,nb:.3,decay:.97,pw:.25,ws:.3,ht:5,hs:3,keep:.98};
 const FN={d:null,cache:{},team:'',y:0,sel:null};
 function fnLoc(id,y){const r=FN.d.loc[id];if(!r)return null;let c=null;for(const x of r){if(x[0]>y)break;c=x}return c||r[0]}
 function fnMiles(la1,lo1,la2,lo2){const k=Math.PI/180,dx=(lo2-lo1)*k*Math.cos((la1+la2)/2*k),dy=(la2-la1)*k;return 3959*Math.sqrt(dx*dx+dy*dy)}
@@ -1109,7 +1111,7 @@ function fnFeat(t,y){
   const homes=[];let tw=0,fs=0,fn=0;
   for(let s=t.first;s<=y;s++){const q=SX[t.id+'|'+s];if(!q)continue;const L=fnLoc(t.id,s);
     if(L){let h=homes.find(h=>fnMiles(h.lat,h.lon,L[1],L[2])<100);if(!h)homes.push(h={lat:L[1],lon:L[2],n:0,last:s});h.n++;h.last=s;if(s===y||!h.cur){h.lat=L[1];h.lon=L[2]}}
-    tw+=Math.pow(FNP.decay,y-s)*((q.w-q.l)/Math.max(1,q.w+q.l+q.t)+FNP.ch*(q.champ?1:0));
+    tw+=Math.pow(FNP.decay,y-s)*((q.champ?1:0)+FNP.pw*(q.pw||0)+FNP.ws*Math.max(0,(q.w-q.l)/Math.max(1,q.w+q.l+q.t)));
     if(s>y-5){fs+=q.eloEnd-M.mean;fn++}}
   return {homes,tw,form:fn?fs/fn/100:0};
 }
