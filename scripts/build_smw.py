@@ -102,6 +102,8 @@ for pi, p in enumerate(posts):
             v, forced_window = float(fw.group(1)), True
         elif f:
             why = 'pre skip' if SKIP.search(pre[f.start():]) else ''
+            if not why and re.search(r'^[^.;]{0,40}\b(of|in|during) (\w+ ){0,2}(last|the (prior|previous)) (year|season)\b(?!\S?s\b)', post, re.I):
+                why = 'other year'   # '17.61 million for Cowboys-Giants in September of last year'
             if not why:
                 v = float(f.group(1))
         else:
