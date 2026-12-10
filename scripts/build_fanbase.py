@@ -5,10 +5,14 @@ Inputs (download into raw/census/ first, see README):
   co-est2020.csv     Census Bureau county population estimates, vintage 2020 (public domain)
   stadiums.json      the site's own team-season stadium list (Wikipedia)
   ../pageviews.json  English Wikipedia views of each team's article, 2023-25 (CC0; scripts/fetch_pageviews.py)
+  ../demog/history.json, ../demog/demog.json  copied from the site owner's state-migration repo (built there from
+                     Census Bureau tables, public domain): county population at every census, and race and Hispanic
+                     origin by county for 2000, 2010, 2020 and 2024
 
 Writes:
   counties.json  the us-atlas topology, unchanged apart from the nation object
-  fanbase.json   {pop:{fips:population}, loc:{team:[[fromYear,lat,lon],...]}, pv:{team:views}}
+  fanbase.json   {pop:{fips:population 2020}, cy:[census years], ph:{fips:[population in each]}, hy:[2000,2010,2020,2024],
+                 hs:{fips:[Hispanic share in each, per mille]}, loc:{team:[[fromYear,lat,lon],...]}, pv:{team:views}}
 """
 import csv, json, os
 
@@ -63,6 +67,19 @@ for t in teams:
 
 json.dump(topo, open(os.path.join(ROOT, 'counties.json'), 'w'), separators=(',', ':'))
 pv = json.load(open(os.path.join(ROOT, 'raw', 'pageviews.json'), encoding='utf-8'))
-json.dump({'pop': {k: v for k, v in pop.items() if k in ids}, 'loc': loc, 'pv': pv},
+DEM = os.path.join(ROOT, 'raw', 'demog')
+hist = json.load(open(os.path.join(DEM, 'history.json'), encoding='utf-8'))
+dem = json.load(open(os.path.join(DEM, 'demog.json'), encoding='utf-8'))
+keep = [i for i, y in enumerate(hist['cy']) if y >= 1920]
+cy = [hist['cy'][i] for i in keep]
+ph, hs = {}, {}
+for k in ids:
+    if k in hist['c']:
+        ph[k] = [hist['c'][k][i] or 0 for i in keep]
+    if k in dem['c']:
+        hs[k] = [round(1000 * r[1] / r[0]) if r and r[0] else 0 for r in dem['c'][k]]
+print('population history', len(ph), 'Hispanic share', len(hs))
+json.dump({'pop': {k: v for k, v in pop.items() if k in ids}, 'cy': cy, 'ph': ph, 'hy': dem['hy'], 'hs': hs,
+           'loc': loc, 'pv': pv},
           open(os.path.join(ROOT, 'fanbase.json'), 'w'), separators=(',', ':'))
 print('teams placed', len(loc), 'of', len(teams))

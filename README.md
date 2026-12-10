@@ -32,6 +32,7 @@ Live: https://zachzc3.github.io/nfl-cross-era-sim/
 | [us-atlas](https://github.com/topojson/us-atlas) `states-10m` (`states.json`) | State outlines on the draft map, from the U.S. Census Bureau | ISC (Census data: public domain) |
 | [us-atlas](https://github.com/topojson/us-atlas) `counties-10m` (`counties.json`) | County outlines on the fanbase map (U.S. Census Bureau cartographic boundaries) | ISC (Census data: public domain) |
 | U.S. Census Bureau, [county population estimates, vintage 2020](https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/counties/totals/) (`co-est2020-alldata.csv`) | Each county's population (2020), in `fanbase.json` | Public domain (U.S. government work) |
+| County population at every census 1920–2020 plus 2024, and race and Hispanic origin by county 2000–2024 (`history.json`, `demog.json` from the site owner's [state-migration](https://github.com/zachzc3/state-migration) repo, also used by the [politics](https://zachzc3.github.io/politics/) site) | Fanbase: each season's county population and Hispanic share, in `fanbase.json` | U.S. Census Bureau tables, public domain |
 | [Wikimedia pageviews](https://wikitech.wikimedia.org/wiki/Analytics/AQS/Pageviews) | Monthly English Wikipedia views of each team's article, 2023–25, in `fanbase.json` | CC0 |
 | ESPN's public logo CDN | Team logos (`logos/`, 96px PNGs of today's 32 franchises, as on the college site) | Trademarks of the teams, shown for identification only |
 
@@ -68,16 +69,19 @@ python -I scripts/build_rivalry.py . raw                                  # riva
 curl -L -o raw/census/counties-10m.json https://cdn.jsdelivr.net/npm/us-atlas@3/counties-10m.json
 curl -L -o raw/census/co-est2020.csv https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/counties/totals/co-est2020-alldata.csv
 python -I scripts/fetch_pageviews.py                                        # raw/pageviews.json (Wikimedia REST API)
+# copy history.json and demog.json from the state-migration repo into raw/demog/
 python -I scripts/build_fanbase.py                                          # counties.json, fanbase.json (needs stadiums.json)
 ```
 
 **Fanbase.** No open dataset measures where NFL fans live: the well-known fan maps (Facebook likes, Twitter followers, ticket sales, the crowd-sourced survey at nfl-fan-map.vercel.app), TV ratings and the media-market maps of which games air where are proprietary, so they are used only as checks. The model, for each season:
 
 - Each team's local pull is A = exp(0.8 · ln(1 + seasons in its current home market) + 0.2 · P). P is popularity beyond results: the residual of log Wikipedia page views of the team's article (2023–25) regressed on success (below), recent Elo and the population within 75 miles of its stadium, capped at ±0.6 and phased in from 1960 to 2000. Success and recent form were tried in the local pull too and tuned to zero weight: they made no check county better.
-- Local reach is A · (miles to the stadium + 25)^−3, times 5 inside the NFL's 75-mile home territory and times 3 anywhere in the team's home state. A team that moved keeps a pull at each former home of 0.98 per year since it left (scaled down if it stayed under 15 seasons), so 2010's Los Angeles still leans Raiders.
+- Local reach is A · (miles to the stadium + 25)^−3, times 5 inside the NFL's 75-mile home territory and times 3 anywhere in the team's home state. A team that moved keeps a pull at each former home as strong as the seasons it spent there, times 0.97 per year since it left (scaled down if it stayed under 15 seasons), with the home-state boost of that state, so 2010's Los Angeles still leans Raiders.
+- Latino fans: among each county's Hispanic residents the Cowboys, 49ers and Raiders pull 8 times harder and the Rams 8^0.25 ≈ 1.7 times, phased in from 1970 to 1990. Which teams comes from the site owner's notes on Latino rooting habits (an NPR piece on Latino NFL fans, https://www.npr.org/2024/12/21/g-s1-38443/latinos-growing-fanbase-nfl, is background only); the strength was tuned to the check counties. County Hispanic share is the Census figure for 2000, 2010, 2020 and 2024; before 2000, the 2000 share scaled by the national share (4.7% in 1970, 6.4% in 1980, 9.0% in 1990, 12.5% in 2000).
+- County population is each census from 1920 to 2020 plus 2024, straight-line between them, so early maps and fan counts use that era's people.
 - 80% of each county splits by local reach; 20% follows the league's winners wherever they play, split by exp(0.3 · success + 0.2 · P). Success sums each season's title (1), playoff wins (0.25 each) and winning record (0.3 × (wins − losses) / games; a losing season counts 0), each season at 0.97 per year of age. An earlier version let losing seasons subtract and faded at 0.98, which left the Browns' 1946–55 dynasty as the country's biggest fanbase in 1980 and the 1970s Steelers out of the top ten.
 
-The settings were tuned by random search against 83 check counties (`raw/fan_checks.json`, not published) read from the 2024 Twitter-follower map, the 2026 fan-survey map and local knowledge: Cleveland is Browns, Duluth Vikings, Las Vegas and inland Southern California Raiders, Los Angeles in 2010 Raiders or 49ers, San Diego Chargers. The model matches 78; it misses Tulsa and Little Rock (Chiefs, should be Cowboys), Riverside and San Bernardino today (Rams, should be Raiders) and Riverside in 2010 (Chargers). Population is the 2020 estimate for every season, so early maps show today's people with that era's teams. 41 short-lived 1920s clubs have no known home ground and are left out.
+The settings were tuned by random search against 83 check counties (`raw/fan_checks.json`, not published) read from the 2024 Twitter-follower map, the 2026 fan-survey map and local knowledge: Cleveland is Browns, Duluth Vikings, Las Vegas and inland Southern California Raiders, Los Angeles in 2010 Raiders or 49ers, San Diego Chargers. The model matches 80; it misses Riverside today and in 2010 (Chargers, should be Raiders) and San Bernardino today (Rams). 41 short-lived 1920s clubs have no known home ground and are left out.
 
 **Head coaches.** A season with a coaching change is split by the record or game span the article gives ("(4–5)", "(First 15 games)"); from 1999 nflverse's per-game coaches set the split. Where an article names several coaches with no split (common in the 1920s–40s, when teams had co-coaches), each is credited with the whole season. 47 team-seasons have no coach found, nearly all 1920 non-league opponents. Logos show only for seasons played under today's nickname (no Titans logo on the Houston Oilers).
 
@@ -108,6 +112,6 @@ Features of the college site still to build for the NFL:
 5. Rivalries: Know Rivalry's other survey measures (the rivalry's ingredients, fans' prejudice and discrimination) from each rivalry's page.
 6. Schedules: rest and travel (nflverse has each team's days of rest from 1999), and the remaining schedule of the current season.
 7. Draft: career value of each pick (games started, Pro Bowls, All-Pro) from openly licensed data, and draft-day trades.
-8. Fanbase: population by census year for older seasons (so a 1960 map uses 1960's people), and an openly licensed fan survey to calibrate against, if one appears.
+8. Fanbase: an openly licensed fan survey to calibrate against, if one appears; county Hispanic share before 2000 (NHGIS has 1970–1990).
 
 Not affiliated with the NFL.
