@@ -1,6 +1,7 @@
 """Fetch Sports Media Watch's NFL viewership articles through the site's public WordPress API, one request at a time.
 
 python -I scripts/fetch_smw.py <first year> <last year>
+python -I scripts/fetch_smw.py seasons          # the 2014-2021 season pages (HTML tables) -> raw/smw/seasons
 
 Writes raw/smw/posts.jsonl: {id, date, link, title, text} for every post in the site's ratings category whose title or
 text mentions the NFL, published September of <first year> through February after <last year>. Skips posts already
@@ -74,5 +75,22 @@ def main(y0, y1):
     print('new posts', n, file=sys.stderr)
 
 
+def seasons():
+    od = os.path.join(OUT, 'seasons')
+    os.makedirs(od, exist_ok=True)
+    for y in range(2014, 2022):
+        fp = os.path.join(od, f'{y}.html')
+        if os.path.exists(fp):
+            continue
+        u = f'https://www.sportsmediawatch.com/nfl-tv-ratings-viewership/{y}-season/'
+        r = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': UA}), timeout=60)
+        open(fp, 'wb').write(r.read())
+        print(y, file=sys.stderr)
+        time.sleep(3)
+
+
 if __name__ == '__main__':
-    main(int(sys.argv[1]), int(sys.argv[2]))
+    if sys.argv[1] == 'seasons':
+        seasons()
+    else:
+        main(int(sys.argv[1]), int(sys.argv[2]))

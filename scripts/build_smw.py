@@ -13,6 +13,7 @@ counting double against a window's; a tie drops the game. The earliest article w
 
 Writes smw.json: {g:[[season, date, away, home, viewers M, network, window?, article index]], a:[[date, title, url]]}
 """
+import html
 import json
 import os
 import re
@@ -37,7 +38,7 @@ NET = re.compile(r'\b(FOX|Fox|CBS|NBC|ABC|ESPN|Prime Video|Amazon|Netflix|NFL Ne
 
 by_season = defaultdict(list)
 for g in games:
-    if g[0] >= 2021:
+    if g[0] >= 2014:
         by_season[g[0]].append(g)
 
 
@@ -161,6 +162,128 @@ arts = [None] * len(used)
 for pi, k in used.items():
     p = posts[pi]
     arts[k] = [p['date'][:10], p['title'], p['link']]
+# ---- 2014-2021: the site's season pages (raw/smw/seasons/<year>.html), one table row per national window or game
+ABBR = {'ARI': 'ARI', 'ARIZ': 'ARI', 'ATL': 'ATL', 'BAL': 'BAL', 'BUF': 'BUF', 'CAR': 'CAR', 'CHI': 'CHI', 'CIN': 'CIN',
+        'CLE': 'CLE', 'DAL': 'DAL', 'DEN': 'DEN', 'DET': 'DET', 'GB': 'GB', 'HOU': 'HOU', 'IND': 'IND', 'JAX': 'JAX',
+        'JAC': 'JAX', 'KC': 'KC', 'LAC': 'LAC', 'SD': 'LAC', 'LAR': 'LAR', 'STL': 'LAR', 'LA': 'LAR', 'LV': 'OAK',
+        'OAK': 'OAK', 'MIA': 'MIA', 'MIN': 'MIN', 'NE': 'NE', 'NO': 'NO', 'NYG': 'NYG', 'NYJ': 'NYJ', 'PHI': 'PHI',
+        'PIT': 'PIT', 'SEA': 'SEA', 'SF': 'SF', 'TB': 'TB', 'TEN': 'TEN', 'WSH': 'WSH', 'WAS': 'WSH'}
+ABBR.update(NICK)
+ABBR.update({'Redskins': 'WSH', 'Rams': 'LAR', 'Chargers': 'LAC', 'Raiders': 'OAK'})
+WORDS = {w: i + 1 for i, w in enumerate('ONE TWO THREE FOUR FIVE SIX SEVEN EIGHT NINE TEN ELEVEN TWELVE THIRTEEN FOURTEEN '
+                                          'FIFTEEN SIXTEEN SEVENTEEN EIGHTEEN'.split())}
+ak = '|'.join(sorted(map(re.escape, ABBR), key=len, reverse=True))
+PAIR = re.compile(rf'^({ak})\s*[-/]\s*({ak})\b')
+WIN_LABEL = re.compile(r'\b(DH|Single|Regional|National|Doubleheader)\b', re.I)
+
+
+def week_of(g, kick):
+    return (date.fromisoformat(g[1]) - kick).days // 7 + 1
+
+
+have = {(o[0], o[1], o[3]) for o in out}
+posts_arts0 = len(arts)
+for y in range(2014, 2022):
+    fp = os.path.join(ROOT, 'raw', 'smw', 'seasons', f'{y}.html')
+    if not os.path.exists(fp):
+        continue
+    h = open(fp, encoding='utf8').read()
+    ai = len(arts)
+    arts.append([str(y), f'{y} NFL television ratings',
+                 f'https://www.sportsmediawatch.com/nfl-tv-ratings-viewership/{y}-season/'])
+    sg = by_season[y]
+    kick = min(date.fromisoformat(g[1]) for g in sg)
+    week, n0 = None, len(out)
+    for tok in re.finditer(r'<(p|h\d)(?:\s[^>]*)?>((?:(?!<table|<tr).)*?)</\1>|<tr[^>]*>(.*?)</tr>', h, re.S):
+        if tok.group(1):                                   # a label above a table: "Week 5", "Divisional round"
+            t = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', tok.group(2)))).strip()
+            if len(t) < 40:
+                wk = re.match(r'Week\s+(\d+)', t, re.I)
+                if wk:
+                    week = int(wk.group(1))
+                elif re.search(r'wild|division|conference|championship|super bowl|pro bowl|playoff', t, re.I):
+                    week = 'po'
+            continue
+        r = tok.group(3)
+        cells = [re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', c))).strip()
+                 for c in re.findall(r'<t[dh][^>]*>(.*?)</t[dh]>', r, re.S)]
+        if not cells:
+            continue
+        w = re.match(r'WEEK\s+(\w+)', cells[0].upper())
+        if w and len(cells) == 1:
+            week = WORDS.get(w.group(1), int(w.group(1)) if w.group(1).isdigit() else None)
+            continue
+        if len(cells) < 4:
+            if re.search(r'WILD|DIVISION|CONFERENCE|CHAMPIONSHIP|SUPER BOWL|PRO BOWL|PLAYOFF', cells[0].upper()):
+                week = 'po'
+            continue
+        if re.match(r'(SB\s*\d|Super Bowl|Pro Bowl)', cells[0], re.I):
+            continue                                       # Wikipedia has the Super Bowls
+        m = PAIR.match(cells[1])
+        if not m and PAIR.match(cells[0]):                 # 2015: "Ravens/Broncos (80%) Doubleheader Gm. 2", net
+            cells = [cells[0][PAIR.match(cells[0]).end():]] + cells
+            m = PAIR.match(cells[1])
+        if not m:
+            stats['season rows without one game'] += 1
+            continue
+        a, b = ABBR[m.group(1)], ABBR[m.group(2)]
+        vc = next((c for c in cells[2:] if re.search(r'\d+(\.\d+)?\s*M\b', c)), None)
+        if not vc:
+            continue
+        v = float(re.search(r'(\d+(?:\.\d+)?)\s*M\b', vc).group(1))
+        cand = [g for g in sg if {g[2], g[3]} == {a, b} and g[7] != 's']
+        if len(cand) > 1:
+            if isinstance(week, int):
+                cand = [g for g in cand if week_of(g, kick) == week and not g[7]]
+            elif week == 'po':
+                cand = [g for g in cand if g[7]]
+        if len(cand) != 1:
+            stats['season rows unmatched'] += 1
+            if DEBUG:
+                print('unmatched', y, week, cells[:2], [g[1] for g in cand], file=sys.stderr)
+            continue
+        g = cand[0]
+        if v < 2.5:                                        # NFL Network replays and out-of-market streams
+            continue
+        window = bool(re.search(r'\(\d+%\)', cells[1]) or WIN_LABEL.search(cells[0])) and not g[7]
+        key = (g[0], g[1], g[2])
+        if key in have:
+            prev = next((o for o in out if (o[0], o[1], o[3]) == key), None)
+            if prev and prev[6] and not window and prev[7] >= posts_arts0:
+                out.remove(prev)                           # the game's own figure beats its window's
+            else:
+                continue
+        have.add(key)
+        net = cells[2].split(',')[0].strip().replace('NFLN', 'NFL Network').replace('Fox', 'FOX').replace('Amazon', 'Prime Video')
+        if net not in ('CBS', 'FOX', 'NBC', 'ABC', 'ESPN', 'NFL Network', 'Prime Video', 'Yahoo', 'Twitter'):
+            net = re.split(r'[ /]', net)[0]
+        out.append([g[0], g[1], g[3], g[2], v, net, int(window), ai])
+    print(y, 'season page', len(out) - n0, 'games', file=sys.stderr)
+# ---- 2022-2023: the site's season charts are images; scripts/smw_charts_2022_23.tsv is a hand transcription of them
+# (date, the featured game as away/home, network, viewers M, window 1/0). They replace the figures read from articles.
+CH = os.path.join(ROOT, 'scripts', 'smw_charts_2022_23.tsv')
+if os.path.exists(CH):
+    pages = {2022: len(arts), 2023: len(arts) + 1}
+    arts.append(['2022', '2022 NFL television ratings', 'https://www.sportsmediawatch.com/nfl-tv-ratings-viewership/2022-season/'])
+    arts.append(['2023', 'NFL TV ratings (2023 season)', 'https://www.sportsmediawatch.com/nfl-tv-ratings-viewership/'])
+    nch = 0
+    for line in open(CH, encoding='utf8'):
+        dt_, pair, net, v, w = line.rstrip('\n').split('\t')
+        a, b = (ABBR[x] for x in pair.split('/'))
+        d0 = date.fromisoformat(dt_)
+        cand = [g for g in by_season.get(season_of(d0), []) if {g[2], g[3]} == {a, b}
+                and abs((date.fromisoformat(g[1]) - d0).days) <= 3]
+        if len(cand) != 1:
+            stats['chart rows unmatched'] += 1
+            if DEBUG:
+                print('chart unmatched', line.strip(), file=sys.stderr)
+            continue
+        g = cand[0]
+        out[:] = [o for o in out if not (o[1] == g[1] and o[3] == g[2])]
+        out.append([g[0], g[1], g[3], g[2], float(v), net, int(w) and not g[7], pages[g[0]]])
+        nch += 1
+    print('charts', nch, 'games', file=sys.stderr)
+out.sort(key=lambda o: (o[1], o[3]))
 json.dump({'g': out, 'a': arts}, open(os.path.join(ROOT, 'smw.json'), 'w', encoding='utf8'), separators=(',', ':'), ensure_ascii=False)
 print(dict(stats), 'dropped', dropped, 'games', len(out), 'articles', len(arts), file=sys.stderr)
 for s in sorted({o[0] for o in out}):
