@@ -4,10 +4,11 @@ Inputs (download into raw/census/ first, see README):
   counties-10m.json  us-atlas 3 county shapes (ISC licence, from Census cartographic boundaries)
   co-est2020.csv     Census Bureau county population estimates, vintage 2020 (public domain)
   stadiums.json      the site's own team-season stadium list (Wikipedia)
+  ../pageviews.json  English Wikipedia views of each team's article, 2023-25 (CC0; scripts/fetch_pageviews.py)
 
 Writes:
   counties.json  the us-atlas topology, unchanged apart from the nation object
-  fanbase.json   {pop:{fips:population}, loc:{team:[[fromYear,lat,lon],...]}}
+  fanbase.json   {pop:{fips:population}, loc:{team:[[fromYear,lat,lon],...]}, pv:{team:views}}
 """
 import csv, json, os
 
@@ -61,6 +62,7 @@ for t in teams:
     loc[t['id']] = runs
 
 json.dump(topo, open(os.path.join(ROOT, 'counties.json'), 'w'), separators=(',', ':'))
-json.dump({'pop': {k: v for k, v in pop.items() if k in ids}, 'loc': loc},
+pv = json.load(open(os.path.join(ROOT, 'raw', 'pageviews.json'), encoding='utf-8'))
+json.dump({'pop': {k: v for k, v in pop.items() if k in ids}, 'loc': loc, 'pv': pv},
           open(os.path.join(ROOT, 'fanbase.json'), 'w'), separators=(',', ':'))
 print('teams placed', len(loc), 'of', len(teams))
