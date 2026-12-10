@@ -87,16 +87,20 @@ births = json.load(open(os.path.join(DEM, 'births.json'), encoding='utf-8'))['ye
 SF = sorted({k[:2] for k in ids})
 by = [int(y) for y in births if int(y) >= 1920]
 bp = {f: [] for f in SF}
+hg = {f: [] for f in SF}  # per mille of residents born in the state itself (not elsewhere in the U.S., not abroad)
 for y in by:
-    tot, m = {}, {}
+    tot, m, own = {}, {}, {}
     for r, b, n in births[str(y)]:
         tot[r] = tot.get(r, 0) + n
+        if b == r:
+            own[r] = n
         if b <= 50 and b != r:
             m[(r, b)] = n
     for r, f in enumerate(SF):
         bp[f].append([[SF[b], round(1000 * n / tot[r])] for (rr, b), n in sorted(m.items()) if rr == r and 1000 * n / tot[r] >= 1])
+        hg[f].append(round(1000 * own.get(r, 0) / tot[r]) if tot.get(r) else 0)
 print('birthplace years', by)
-json.dump({'pop': {k: v for k, v in pop.items() if k in ids}, 'cy': cy, 'ph': ph, 'hy': dem['hy'], 'hs': hs, 'by': by, 'bp': bp,
+json.dump({'pop': {k: v for k, v in pop.items() if k in ids}, 'cy': cy, 'ph': ph, 'hy': dem['hy'], 'hs': hs, 'by': by, 'bp': bp, 'hg': hg,
            'loc': loc, 'pv': pv},
           open(os.path.join(ROOT, 'fanbase.json'), 'w'), separators=(',', ':'))
 print('teams placed', len(loc), 'of', len(teams))
