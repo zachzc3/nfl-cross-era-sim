@@ -8,11 +8,14 @@ Inputs (download into raw/census/ first, see README):
   ../demog/history.json, ../demog/demog.json  copied from the site owner's state-migration repo (built there from
                      Census Bureau tables, public domain): county population at every census, and race and Hispanic
                      origin by county for 2000, 2010, 2020 and 2024
+  ../demog/births.json  also from state-migration: residents of each state by state of birth, every census 1920-2000
+                     (IPUMS USA samples) and 2005-2024 (Census ACS microdata)
 
 Writes:
   counties.json  the us-atlas topology, unchanged apart from the nation object
   fanbase.json   {pop:{fips:population 2020}, cy:[census years], ph:{fips:[population in each]}, hy:[2000,2010,2020,2024],
-                 hs:{fips:[Hispanic share in each, per mille]}, loc:{team:[[fromYear,lat,lon],...]}, pv:{team:views}}
+                 hs:{fips:[Hispanic share in each, per mille]},
+                 by:[birthplace years], bp:{state fips:[[birth state fips, per mille of residents] for each year]}, loc:{team:[[fromYear,lat,lon],...]}, pv:{team:views}}
 """
 import csv, json, os
 
@@ -79,7 +82,21 @@ for k in ids:
     if k in dem['c']:
         hs[k] = [round(1000 * r[1] / r[0]) if r and r[0] else 0 for r in dem['c'][k]]
 print('population history', len(ph), 'Hispanic share', len(hs))
-json.dump({'pop': {k: v for k, v in pop.items() if k in ids}, 'cy': cy, 'ph': ph, 'hy': dem['hy'], 'hs': hs,
+# state index 0-50 in births.json is alphabetical = FIPS order, DC included; 51 Puerto Rico, 52 abroad
+births = json.load(open(os.path.join(DEM, 'births.json'), encoding='utf-8'))['years']
+SF = sorted({k[:2] for k in ids})
+by = [int(y) for y in births if int(y) >= 1920]
+bp = {f: [] for f in SF}
+for y in by:
+    tot, m = {}, {}
+    for r, b, n in births[str(y)]:
+        tot[r] = tot.get(r, 0) + n
+        if b <= 50 and b != r:
+            m[(r, b)] = n
+    for r, f in enumerate(SF):
+        bp[f].append([[SF[b], round(1000 * n / tot[r])] for (rr, b), n in sorted(m.items()) if rr == r and 1000 * n / tot[r] >= 1])
+print('birthplace years', by)
+json.dump({'pop': {k: v for k, v in pop.items() if k in ids}, 'cy': cy, 'ph': ph, 'hy': dem['hy'], 'hs': hs, 'by': by, 'bp': bp,
            'loc': loc, 'pv': pv},
           open(os.path.join(ROOT, 'fanbase.json'), 'w'), separators=(',', ':'))
 print('teams placed', len(loc), 'of', len(teams))
