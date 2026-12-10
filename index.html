@@ -116,7 +116,7 @@ const DATA_V='20261209g';</script>
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1 id="h1">Any team, any season, one field</h1>
 <p class="lede" id="lede">Pick two NFL team-seasons from 1920 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1920, AFL and AAFC included.</p>
-<nav class="tabs" aria-label="Views"><a href="#sim">Head to head</a><a href="#elo">Elo by team</a><a href="#team">Team history</a><a href="#season">Season</a><a href="#coach">Coaches</a><a href="#tree">Coaching tree</a><a href="#draft">Draft</a><a href="#stadiums">Stadiums</a><a href="#rivalries">Rivalries</a><a href="#playoffs">Playoffs &amp; Super Bowl</a><a href="#upsets">Upsets</a></nav>
+<nav class="tabs" aria-label="Views"><a href="#sim">Head to head</a><a href="#elo">Elo by team</a><a href="#team">Team history</a><a href="#season">Season</a><a href="#coach">Coaches</a><a href="#tree">Coaching tree</a><a href="#draft">Draft</a><a href="#stadiums">Stadiums</a><a href="#rivalries">Rivalries</a><a href="#schedules">Schedules</a><a href="#playoffs">Playoffs &amp; Super Bowl</a><a href="#upsets">Upsets</a></nav>
 </div></header>
 
 <main class="band" style="padding-top:0" id="vSim"><div class="wrap">
@@ -278,6 +278,26 @@ const DATA_V='20261209g';</script>
 <p class="note">Rivalry points are from the <a href="https://knowrivalry.com/league/nfl/" target="_blank" rel="noopener">Know Rivalry</a> project’s fan surveys (Tyler & Cobbs; CC BY-SA): fans of each team split 100 points among the teams they see as rivals, so a pair can score up to 200. Records count every game between the two franchises since 1920, playoffs included, from FiveThirtyEight and nflverse; win chances are this site’s pregame Elo odds.</p>
 </div></main>
 
+<main class="band" style="padding-top:0" id="vSch" hidden><div class="wrap">
+<div class="ectl">
+  <div class="sm"><label for="scYear">Season</label><select id="scYear"></select></div>
+  <div class="grow"><label for="scTeam">Team</label><select id="scTeam"><option value="">Whole league</option></select></div>
+  <div><label>Games</label><div class="seg" id="scPo"><button data-v="reg" aria-pressed="true">Regular season</button><button data-v="all" aria-pressed="false">With playoffs</button></div></div>
+</div>
+<div id="scTeamBox" hidden>
+ <section class="board" style="margin-top:16px"><div class="facts six" id="scFacts"></div></section>
+ <div class="card" style="margin-top:20px"><h2 id="scSchedH">Schedule</h2><p class="note" style="margin:0 0 8px">Opponent Elo is the opponent’s rating going into the game. “Average team’s chance” is what a league-average team (Elo 1505) would have had in that game at that site; “Their chance” is this team’s own pregame Elo odds.</p><div class="scroll"><table id="scSched"></table></div></div>
+</div>
+<div class="card" style="margin-top:20px"><h2 id="scLeagueH">Strength of schedule</h2><p class="note" style="margin:0 0 8px">Every team that season, hardest schedule first. Schedule strength is the record an average team would expect against the same opponents at the same sites (from each opponent’s pregame Elo and home field). Opponents’ record is the classic measure: the opponents’ combined record in all their games. Tap a team for its schedule.</p><div class="scroll" style="max-height:640px;overflow-y:auto"><table class="click" id="scLeague"></table></div></div>
+<div class="card" style="margin-top:20px"><h2>Schedule and record</h2><p class="note" style="margin:0 0 8px">Each team that season by schedule strength (left is harder) and win share. Tap a dot for the team’s schedule.</p><div class="fig" style="min-height:0;aspect-ratio:900/360"><svg id="scChart" viewBox="0 0 900 360" role="img" aria-label="Schedule strength against win share"></svg><div class="tip" id="scTip" hidden></div></div></div>
+<div class="grid2" style="margin-top:20px">
+ <div class="card"><h2>Hardest schedules since 1920</h2><p class="note" style="margin:0 0 8px">Regular seasons of 10 games or more, by the win share an average team would expect against them.</p><div class="scroll" style="max-height:520px;overflow-y:auto"><table class="click" id="scHard"></table></div></div>
+ <div class="card"><h2>Easiest schedules since 1920</h2><p class="note" style="margin:0 0 8px">The same measure, easiest first.</p><div class="scroll" style="max-height:520px;overflow-y:auto"><table class="click" id="scEasy"></table></div></div>
+</div>
+<div class="card" style="margin-top:20px"><h2>Toughest roads to a title</h2><p class="note" style="margin:0 0 8px">Every champion’s playoff path (NFL title games from 1933, AAFC, AFL, Super Bowls), by the average pregame Elo of the teams it beat. Champions decided by standings, with no playoff, are left out.</p><div class="scroll" style="max-height:520px;overflow-y:auto"><table class="click" id="scRoad"></table></div></div>
+<p class="note">Computed from every game since 1920 (FiveThirtyEight and nflverse) and this site’s Elo ratings. The current season counts only games already played.</p>
+</div></main>
+
 <main class="band" style="padding-top:0" id="vPO" hidden><div class="wrap">
 <div class="ectl"><div><label>Show</label><div class="seg" id="poSort"><button data-v="year" aria-pressed="true">By season</button><button data-v="elo" aria-pressed="false">Champions ranked by Elo</button></div></div></div>
 <div class="card" style="margin-top:16px"><h2 id="poH">Every champion</h2><p class="note" style="margin:0 0 8px">NFL champions 1920–31 by standings; title games from 1932 (AAFC 1946–49 and AFL 1960–69 apart); one champion, the Super Bowl winner, from 1966. Tap a row for the champion's season.</p><div class="scroll" style="max-height:640px;overflow-y:auto"><table class="click" id="poTbl"></table></div></div>
@@ -336,8 +356,8 @@ function setSeg(id,v){for(const x of $(id).children)x.setAttribute('aria-pressed
 function rangeOptions(a,b,from,to){const ys=[];for(let y=M.firstSeason;y<=M.lastSeason;y++)ys.push(y);for(const s of [a,b])s.innerHTML=ys.map(y=>`<option>${y}</option>`).join('');a.value=from;b.value=to}
 
 /* ---------------- routing ---------------- */
-const VIEWS={sim:'vSim',elo:'vElo',team:'vTeam',season:'vSeason',coach:'vCoach',tree:'vTree',draft:'vDraft',stadiums:'vStad',rivalries:'vRiv',playoffs:'vPO',upsets:'vUp'};
-const H1={sim:'Any team, any season, one field',elo:'Elo by team, every game since 1920',team:'Team history',season:'One season, game by game',coach:'Head coaches',tree:'The coaching tree',draft:'The draft',stadiums:'Stadiums and home field',rivalries:'Rivalries',playoffs:'Playoffs & Super Bowl',upsets:'Biggest upsets'};
+const VIEWS={sim:'vSim',elo:'vElo',team:'vTeam',season:'vSeason',coach:'vCoach',tree:'vTree',draft:'vDraft',stadiums:'vStad',rivalries:'vRiv',schedules:'vSch',playoffs:'vPO',upsets:'vUp'};
+const H1={sim:'Any team, any season, one field',elo:'Elo by team, every game since 1920',team:'Team history',season:'One season, game by game',coach:'Head coaches',tree:'The coaching tree',draft:'The draft',stadiums:'Stadiums and home field',rivalries:'Rivalries',schedules:'Strength of schedule',playoffs:'Playoffs & Super Bowl',upsets:'Biggest upsets'};
 const LEDE={sim:'Pick two NFL team-seasons from 1920 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1920, AFL and AAFC included.',
 elo:'Up to three franchises, game by game, from their first season to the latest one.',
 team:'Every season a franchise has played, under every name it has had.',
@@ -347,6 +367,7 @@ tree:'Who coached under whom: 541 head coaches in one family tree, back to the 1
 draft:'Every pick since the first draft in 1936, mapped by college, by position, and by who became a Pro Bowler or a Hall of Famer.',
 stadiums:'Every home stadium since 1920 on one map, and how much home field has been worth: by stadium, by team, under a roof or in the open air, and season by season.',
 rivalries:'Every series between two franchises since 1920, and the rivalries fans feel most, from the Know Rivalry surveys: records, streaks, upsets and every meeting.',
+schedules:'How hard every team’s schedule was, from its opponents’ Elo ratings going into each game: by season, by team, the hardest and easiest since 1920, and the toughest roads to a title.',
 playoffs:'Every league champion since 1920, every Super Bowl, and how each franchise has done in January.',
 upsets:'The games Elo was surest about, and got wrong.'};
 function route(){
@@ -354,13 +375,13 @@ function route(){
   for(const [k,id] of Object.entries(VIEWS))$(id).hidden=k!==v;
   for(const a of document.querySelectorAll('.tabs a'))a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   $('h1').textContent=H1[v];$('lede').textContent=LEDE[v];
-  ({sim:routeSim,elo:routeElo,team:routeTeam,season:routeSeason,coach:routeCoach,tree:routeTree,draft:routeDraft,stadiums:routeStad,rivalries:routeRiv,playoffs:drawPO,upsets:drawUp})[v](parts.slice(1));
+  ({sim:routeSim,elo:routeElo,team:routeTeam,season:routeSeason,coach:routeCoach,tree:routeTree,draft:routeDraft,stadiums:routeStad,rivalries:routeRiv,schedules:routeSch,playoffs:drawPO,upsets:drawUp})[v](parts.slice(1));
 }
 function go(h){if(location.hash==='#'+h)route();else location.hash=h}
 function init(){
   $('mK').textContent=`K = ${M.K} and ${M.HFA} Elo of home field`;$('mPer').textContent=M.perElo.toFixed(3);$('mSd').textContent=M.sd.toFixed(1);
   $('thru').textContent=`Data runs through games of ${new Date(M.lastDate+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}.`;
-  setupSim();setupElo();setupTeam();setupSeason();setupCoach();setupTree();setupDraft();setupStad();setupRiv();setupPO();setupUp();
+  setupSim();setupElo();setupTeam();setupSeason();setupCoach();setupTree();setupDraft();setupStad();setupRiv();setupSch();setupPO();setupUp();
   addEventListener('hashchange',route);route();
   addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{if(!$('vElo').hidden)drawElo();if(!$('vSim').hidden&&lastSim)drawHist(lastSim);if(!$('vUp').hidden)drawUpChart()},150)});
 }
@@ -972,6 +993,81 @@ function drawRivPair(a,b){
   // all games
   $('rvGames').innerHTML=`<thead><tr><th class="l">Date</th><th class="l">Game</th><th class="l">Score</th><th>${esc(sa)} chance</th><th>${esc(sa)} Elo</th><th>${esc(sb)} Elo</th></tr></thead><tbody>${[...gs].reverse().map(gm=>{const h=gm[2]===a,my=h?gm[4]:gm[5],th=h?gm[5]:gm[4],pa=h?gm[12]:1-gm[12];
     return`<tr><td class="l"><a href="#season/${a}/${gm[0]}">${gm[1]}</a></td><td class="l">${gm[7]?'<b>'+({w:'Wild card',d:'Divisional',c:'Title game',s:'Super Bowl'}[gm[7]])+'</b> · ':''}${gm[6]?'Neutral site':h?esc(tname(a,gm[0]).split(' ').pop())+' home':esc(tname(b,gm[0]).split(' ').pop())+' home'}</td><td class="l" style="color:${my>th?ca:my<th?cb:'inherit'};font-weight:600">${my>th?esc(sa):my<th?esc(sb):'Tie'} ${Math.max(my,th)}–${Math.min(my,th)}</td><td>${(pa*100).toFixed(0)}%</td><td>${Math.round(h?gm[8]:gm[9])}</td><td>${Math.round(h?gm[9]:gm[8])}</td></tr>`}).join('')}</tbody>`;
+}
+
+/* ---------------- schedules ---------------- */
+const SCH={by:null};
+const avgChance=(opp,site)=>1/(1+Math.pow(10,-(M.mean-opp+site*M.HFA)/400));
+function schBuild(){
+  // every team-season's games: [game, home?] in date order
+  const by={};
+  G.forEach(g=>{for(const h of [1,0]){const id=h?g[2]:g[3],k=id+'|'+g[0];(by[k]=by[k]||[]).push([g,h])}});
+  SCH.by=by;SCH.stat={};
+}
+function schStat(k,po){
+  const ck=k+'|'+po;if(SCH.stat[ck])return SCH.stat[ck];
+  const gs=(SCH.by[k]||[]).filter(([g])=>po==='all'||!g[7]);
+  const o={n:gs.length,opp:0,xw:0,ew:0,w:0,l:0,t:0,ow:0,ol:0,ot:0};const [id,y]=k.split('|');
+  for(const [g,h] of gs){const opp=h?g[3]:g[2],oe=h?g[9]:g[8],site=g[6]?0:h?1:-1,my=h?g[4]:g[5],th=h?g[5]:g[4];
+    o.opp+=oe;o.xw+=avgChance(oe,site);o.ew+=h?g[12]:1-g[12];my>th?o.w++:my<th?o.l++:o.t++;
+    const os=SX[opp+'|'+y];if(os){o.ow+=os.w;o.ol+=os.l;o.ot+=os.t}}
+  if(o.n){o.opp/=o.n;o.xp=o.xw/o.n}
+  return SCH.stat[ck]=o;
+}
+const scRec=(w,l,t)=>`${w}–${l}${t?'–'+t:''}`;
+function setupSch(){
+  const ys=[];for(let y=M.lastSeason;y>=M.firstSeason;y--)ys.push(y);$('scYear').innerHTML=ys.map(y=>`<option>${y}</option>`).join('');
+  teamOptions($('scTeam'));
+  $('scYear').onchange=()=>go('schedules/'+$('scYear').value+($('scTeam').value?'/'+$('scTeam').value:''));
+  $('scTeam').onchange=$('scYear').onchange;
+  seg('scPo',()=>drawSch());
+  const pick=e=>{const tr=e.target.closest('[data-k]');if(tr){const [id,y]=tr.dataset.k.split('|');go('schedules/'+y+'/'+id)}};
+  for(const id of ['scLeague','scHard','scEasy','scRoad','scChart'])$(id).onclick=pick;
+}
+function routeSch(p){
+  if(!SCH.by)schBuild();
+  const y=+p[0]||M.lastSeason;$('scYear').value=y;$('scTeam').value=p[1]&&SX[p[1]+'|'+y]?p[1]:'';
+  drawSch();
+  if($('scTeam').value)$('scFacts').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function drawSch(){
+  const y=+$('scYear').value,tm=$('scTeam').value,po=segv('scPo');
+  const teams=S.filter(r=>r.s===y).map(r=>({r,k:r.id+'|'+y,o:schStat(r.id+'|'+y,po)})).filter(x=>x.o.n>=Math.min(4,Math.max(1,...S.filter(r=>r.s===y).map(r=>r.g))));
+  // only teams that played a real schedule (drop one-game 1920s opponents)
+  const full=teams.filter(x=>x.o.n>=Math.max(1,Math.round(Math.max(...teams.map(t=>t.o.n))*0.5)));
+  full.sort((a,b)=>a.o.xp-b.o.xp);
+  const rank={};full.forEach((x,i)=>rank[x.k]=i+1);
+  // team view
+  $('scTeamBox').hidden=!tm;
+  if(tm){const k=tm+'|'+y,o=schStat(k,po),nm=tname(tm,y);
+    $('scFacts').innerHTML=[[rank[k]?`${rank[k]} of ${full.length}`:'—','Schedule rank (1 = hardest)'],[Math.round(o.opp),'Opponents’ average Elo'],[`${o.xw.toFixed(1)}–${(o.n-o.xw).toFixed(1)}`,'Average team’s expected record'],[scRec(o.w,o.l,o.t),'Actual record'],[`${o.w+o.t/2-o.ew>=0?'+':'−'}${Math.abs(o.w+o.t/2-o.ew).toFixed(1)}`,'Wins over its own Elo odds'],[scRec(o.ow,o.ol,o.ot),'Opponents’ record']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+    $('scSchedH').innerHTML=`${lg(tm,y)}${y} ${esc(nm)} schedule`;
+    const PO={w:'Wild card',d:'Divisional',c:'Title game',s:'Super Bowl'};
+    $('scSched').innerHTML=`<thead><tr><th class="l">Date</th><th class="l">Opponent</th><th>Opp. Elo</th><th>Opp. record</th><th>Average team’s chance</th><th>Their chance</th><th class="l">Result</th></tr></thead><tbody>${(SCH.by[k]||[]).filter(([g])=>po==='all'||!g[7]).map(([g,h])=>{const opp=h?g[3]:g[2],oe=h?g[9]:g[8],site=g[6]?0:h?1:-1,my=h?g[4]:g[5],th=h?g[5]:g[4],os=SX[opp+'|'+y],ac=avgChance(oe,site);
+      return`<tr><td class="l">${g[1]}${g[7]?'<br><small class="note">'+PO[g[7]]+'</small>':''}</td><td class="l">${g[6]?'vs ':h?'':'at '}${lg(opp,y)}<a href="#season/${opp}/${y}">${esc(tname(opp,y))}</a></td><td>${Math.round(oe)}</td><td>${os?scRec(os.w,os.l,os.t):''}</td><td style="background:color-mix(in srgb,var(--c1) ${Math.round((1-ac)*45)}%,transparent)">${(ac*100).toFixed(0)}%</td><td>${((h?g[12]:1-g[12])*100).toFixed(0)}%</td><td class="l"><b>${my>th?'W':my<th?'L':'T'}</b> ${my}–${th}</td></tr>`}).join('')}</tbody>`;}
+  // league table
+  $('scLeagueH').textContent=`Strength of schedule, ${y}${po==='all'?' (with playoffs)':''}`;
+  $('scLeague').innerHTML=`<thead><tr><th>#</th><th class="l">Team</th><th>Record</th><th>Games</th><th>Opp. avg Elo</th><th>Average team’s record</th><th>Opponents’ record</th><th>Opp. win %</th></tr></thead><tbody>${full.map((x,i)=>{const o=x.o;return`<tr data-k="${x.k}" class="${x.r.id===tm?'sel':''}"><td>${i+1}</td><td class="l">${lg(x.r.id,y)}${esc(x.r.nm)}${x.r.lg!=='NFL'?' <small class="note">'+x.r.lg+'</small>':''}</td><td>${scRec(o.w,o.l,o.t)}</td><td>${o.n}</td><td>${Math.round(o.opp)}</td><td>${o.xw.toFixed(1)}–${(o.n-o.xw).toFixed(1)}</td><td>${scRec(o.ow,o.ol,o.ot)}</td><td>${o.ow+o.ol+o.ot?((o.ow+o.ot/2)/(o.ow+o.ol+o.ot)*100).toFixed(1)+'%':''}</td></tr>`}).join('')}</tbody>`;
+  // chart
+  const W=900,H=360,L=50,R=20,T=16,B=40,svg=$('scChart');
+  if(full.length>1){const xs=full.map(x=>x.o.xp),x0=Math.min(...xs)-.01,x1=Math.max(...xs)+.01,X=v=>L+(v-x0)/(x1-x0)*(W-L-R),Y=v=>T+(1-v)*(H-T-B);
+    let g='';for(const v of [0,.25,.5,.75,1])g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--muted)">${v*100}%</text>`;
+    for(let v=Math.ceil(x0*20)/20;v<=x1;v+=.05)g+=`<text x="${X(v)}" y="${H-B+16}" text-anchor="middle" font-size="12" fill="var(--muted)">${(v*100).toFixed(0)}%</text>`;
+    g+=`<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--muted)">Average team’s expected win share against the schedule (left = harder)</text>`;
+    g+=full.map(x=>{const o=x.o,wp=(o.w+o.t/2)/o.n,sel=x.r.id===tm;return`<g data-k="${x.k}" style="cursor:pointer"><circle cx="${X(o.xp).toFixed(1)}" cy="${Y(wp).toFixed(1)}" r="${sel?9:6}" fill="${TM[x.r.id]?.c1||'#888'}" stroke="${sel?'var(--acc)':'var(--card)'}" stroke-width="${sel?3:1}"/></g>`}).join('');
+    svg.innerHTML=g;
+    svg.onmousemove=e=>{const c=e.target.closest('[data-k]'),tip=$('scTip');if(!c){tip.hidden=true;return}const x=full.find(z=>z.k===c.dataset.k),o=x.o;tip.hidden=false;tip.innerHTML=`<b>${esc(x.r.nm)}</b><br>${scRec(o.w,o.l,o.t)} · schedule rank ${rank[x.k]}<br>Average team: ${o.xw.toFixed(1)}–${(o.n-o.xw).toFixed(1)}`;const bb=svg.parentNode.getBoundingClientRect();tip.style.left=Math.min(e.clientX-bb.left+12,bb.width-250)+'px';tip.style.top=Math.max(0,e.clientY-bb.top-70)+'px'};
+    svg.onmouseleave=()=>$('scTip').hidden=true;}
+  else svg.innerHTML='';
+  if(!SCH.all){// all-time lists (regular season)
+    SCH.all=S.filter(r=>r.g>=10).map(r=>({r,k:r.id+'|'+r.s,o:schStat(r.id+'|'+r.s,'reg')})).filter(x=>x.o.n>=10);
+    const road=[];for(const r of S){if(!r.champ)continue;const gs=(SCH.by[r.id+'|'+r.s]||[]).filter(([g])=>g[7]);if(!gs.length)continue;
+      const opp=gs.map(([g,h])=>h?g[9]:g[8]);road.push({r,k:r.id+'|'+r.s,gs,avg:opp.reduce((a,b)=>a+b,0)/opp.length,min:Math.min(...opp)})}
+    SCH.road=road.sort((a,b)=>b.avg-a.avg);}
+  const lst=(arr)=>`<thead><tr><th>#</th><th class="l">Team-season</th><th>Record</th><th>Avg team’s win %</th><th>Opp. avg Elo</th></tr></thead><tbody>${arr.map((x,i)=>`<tr data-k="${x.k}"><td>${i+1}</td><td class="l">${lg(x.r.id,x.r.s)}${x.r.s} ${esc(x.r.nm)}</td><td>${scRec(x.r.w,x.r.l,x.r.t)}</td><td>${(x.o.xp*100).toFixed(1)}%</td><td>${Math.round(x.o.opp)}</td></tr>`).join('')}</tbody>`;
+  const srt=[...SCH.all].sort((a,b)=>a.o.xp-b.o.xp);
+  $('scHard').innerHTML=lst(srt.slice(0,50));$('scEasy').innerHTML=lst(srt.slice(-50).reverse());
+  $('scRoad').innerHTML=`<thead><tr><th>#</th><th class="l">Champion</th><th>Playoff games</th><th>Opp. avg Elo</th><th class="l">Beat</th></tr></thead><tbody>${SCH.road.map((x,i)=>`<tr data-k="${x.k}"><td>${i+1}</td><td class="l">${lg(x.r.id,x.r.s)}${x.r.s} ${esc(x.r.nm)} <small class="note">${x.r.lg}</small></td><td>${x.gs.length}</td><td>${Math.round(x.avg)}</td><td class="l"><small>${x.gs.map(([g,h])=>{const o=h?g[3]:g[2];return`${esc(tname(o,g[0]).split(' ').pop())} (${Math.round(h?g[9]:g[8])})`}).join(', ')}</small></td></tr>`).join('')}</tbody>`;
 }
 </script>
 </body>

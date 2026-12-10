@@ -15,6 +15,7 @@ Live: https://zachzc3.github.io/nfl-cross-era-sim/
 - **Draft** (`#draft/GB`): all 27,253 picks of every NFL draft since 1936 and the AFL drafts of 1960–66, on a map of the colleges they came from (one circle per college, sized by picks, gold rings for Hall of Famers; tap one to list its players). Filters for team, years, round, position group (QB, RB, WR, TE, OL, DL, LB, DB, K/P) and a toggle for everyone, Pro Bowlers only or Hall of Famers only. Picks can be sorted by position, by draft and pick or by college; tables count picks by position and college and rank the best draft classes.
 - **Stadiums** (`#stadiums/Lambeau_Field`, or `#stadiums/GB` for a team): every home stadium since 1920 on one map (156 stadiums, coloured by the team that played there longest, sized by home games, faded once gone), with filters for team, years, roof and regular season or playoffs. A table of stadiums with tenants, opening year, capacity, roof, surface, home record and home edge; home edge by team, by roof and by decade; and a chart of home-field advantage season by season. Tapping a stadium shows its tenants, the names it went by and its best and worst home seasons.
 - **Rivalries** (`#rivalries/CHI-GB`, or `#rivalries/GB` for one team's rivals): the 61 NFL rivalries in the Know Rivalry fan surveys, ranked by the rivalry points both fan bases give each other, or every series ranked by games played or by how even it is. Each series shows both fan bases' points, the record, points, playoff record, longest and current streaks, a chart of the series lead game by game, records by decade, the biggest upsets and blowouts, and every meeting with its pregame Elo odds.
+- **Schedules** (`#schedules/2023/KC`): strength of schedule for every team-season, measured as the record a league-average team (Elo 1505) would expect against the same opponents at the same sites, beside the classic opponents' combined record. A season's teams ranked and plotted against their win share; one team's schedule game by game with each opponent's pregame Elo, an average team's chance and the team's own chance; the hardest and easiest schedules since 1920; and the toughest roads to a title, by the average Elo of the playoff teams each champion beat. Regular season, or with playoffs.
 - **Playoffs & Super Bowl** (`#playoffs`): every champion since 1920 (NFL by standings through 1931, title games after, AAFC 1946–49, AFL 1960–69, Super Bowls from the 1966 season), sortable by the champion's Elo, and each franchise's titles, Super Bowls and playoff record.
 - **Upsets** (`#upsets`): the 100 biggest upsets by the winner's pregame Elo chance, by team, span or playoffs only, and the share of games won by the Elo underdog each season.
 
@@ -83,13 +84,13 @@ python -I scripts/build_rivalry.py . raw                                  # riva
 
 Features of the college site still to build for the NFL:
 
-1. **Schedules**: strength of schedule from opponents' Elo.
-2. **Fanbase**: Wikipedia page views and openly licensed survey data only.
-3. **Team twins**: the most similar team-seasons from other eras, as on the college site.
-4. Retro playoffs and what-ifs (for example, a 14-team field in every season).
-5. College head coaches in the tree (the college site's coach data could link the two trees).
-6. Stadiums: game-by-game venues for split seasons and neutral and international games (nflverse names each game's stadium from 1999), altitude and weather effects.
-7. Rivalries: Know Rivalry's other survey measures (the rivalry's ingredients, fans' prejudice and discrimination) from each rivalry's page.
+1. **Fanbase**: Wikipedia page views and openly licensed survey data only.
+2. **Team twins**: the most similar team-seasons from other eras, as on the college site.
+3. Retro playoffs and what-ifs (for example, a 14-team field in every season).
+4. College head coaches in the tree (the college site's coach data could link the two trees).
+5. Stadiums: game-by-game venues for split seasons and neutral and international games (nflverse names each game's stadium from 1999), altitude and weather effects.
+6. Rivalries: Know Rivalry's other survey measures (the rivalry's ingredients, fans' prejudice and discrimination) from each rivalry's page.
+7. Schedules: rest and travel (nflverse has each team's days of rest from 1999), and the remaining schedule of the current season.
 8. Draft: career value of each pick (games started, Pro Bowls, All-Pro) from openly licensed data, and draft-day trades.
 
 Not affiliated with the NFL.
