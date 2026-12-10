@@ -110,7 +110,7 @@ footer{color:var(--mute);font-size:13px}
 @media(max-width:760px){.pick,.teams,.grid2{grid-template-columns:minmax(0,1fr)}.vs{padding:0;text-align:center}.tm.b{grid-template-columns:minmax(0,1fr) auto;text-align:left}.tm.b .sc{order:0}.facts,.facts.six{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.efig{height:320px}}
 </style>
 <script>/* bump DATA_V whenever a .json data file changes, so browsers fetch the new copy */
-const DATA_V='20261210e';</script>
+const DATA_V='20261210f';</script>
 </head>
 <body>
 <header class="band" style="padding-bottom:0"><div class="wrap">
@@ -337,7 +337,14 @@ const DATA_V='20261210e';</script>
 <div class="ectl" style="margin:6px 0 8px"><div><label>Sort</label><div class="seg" id="rtSort"><button data-v="s" aria-pressed="true">Newest first</button><button data-v="v" aria-pressed="false">Most viewers</button><button data-v="e" aria-pressed="false">Most above its era</button></div></div></div>
 <div class="scroll"><table class="click" id="rtTbl"></table></div><p class="note">Tap a game for the winner’s season. Rating: the share of all TV households watching; share: of the households with a TV on. 18–49: the advertisers’ age group, where Wikipedia has it.</p></div>
 <div class="card" style="margin-top:20px"><h2>Most-watched <i>Monday Night Football</i> package games</h2><p class="note" style="margin:0 0 8px">ABC and ESPN’s most-watched regular-season games, which include some Saturdays late in the season. The most-watched regular-season game of all, Chiefs–Cowboys on Thanksgiving 2025 (57.2 million on CBS), was not in this package.</p><div class="scroll"><table class="click" id="rtTop"></table></div></div>
-<p class="note" id="rtNote">Figures are Nielsen’s, as quoted, each with its source, in English Wikipedia’s articles <a href="https://en.wikipedia.org/wiki/Super_Bowl_television_ratings" target="_blank" rel="noopener">Super Bowl television ratings</a>, <a href="https://en.wikipedia.org/wiki/NBC_Sunday_Night_Football" target="_blank" rel="noopener">NBC Sunday Night Football</a>, <a href="https://en.wikipedia.org/wiki/NFL_Kickoff_Game" target="_blank" rel="noopener">NFL Kickoff Game</a>, <a href="https://en.wikipedia.org/wiki/AFC_Championship_Game" target="_blank" rel="noopener">AFC Championship Game</a>, <a href="https://en.wikipedia.org/wiki/Monday_Night_Football" target="_blank" rel="noopener">Monday Night Football</a> and <a href="https://en.wikipedia.org/wiki/List_of_most_watched_television_broadcasts_in_the_United_States" target="_blank" rel="noopener">List of most watched television broadcasts in the United States</a> (CC BY-SA 4.0), December 2026. Matchups and scores are this site’s own. Super Bowl I aired on CBS and NBC at once; its audience is the two added together. Ad prices are not adjusted for inflation.</p>
+<div class="grid2" style="margin-top:20px">
+ <div class="card"><h2>Who draws in the regular season</h2><p class="note" style="margin:0 0 8px" id="rtRegNote"></p><div class="scroll"><table class="click" id="rtReg"></table></div></div>
+ <div class="card"><h2>Biggest regular-season audiences</h2><p class="note" style="margin:0 0 8px">Single games only, not regional-window averages, since 2022 (the regular season’s records are all recent: Nielsen began counting viewers outside the home in 2020 and added smart-TV and streaming data in 2025).</p><div class="scroll"><table class="click" id="rtRegTop"></table></div></div>
+</div>
+<div class="card" style="margin-top:20px"><h2>Every game’s audience since 2022</h2>
+<div class="ectl" style="margin:6px 0 8px;display:flex;flex-wrap:wrap;gap:12px;align-items:end"><div><label>Season</label><div class="seg" id="rtGs"></div></div><div><label for="rtGt">Team</label><select id="rtGt" style="width:auto"></select></div><div><label>Sort</label><div class="seg" id="rtGo"><button data-v="v" aria-pressed="true">Most viewers</button><button data-v="d" aria-pressed="false">By date</button></div></div></div>
+<div class="scroll"><table class="click" id="rtG"></table></div><p class="note" id="rtGNote"></p></div>
+<p class="note" id="rtNote">Figures are Nielsen’s, as quoted, each with its source, in English Wikipedia’s articles <a href="https://en.wikipedia.org/wiki/Super_Bowl_television_ratings" target="_blank" rel="noopener">Super Bowl television ratings</a>, <a href="https://en.wikipedia.org/wiki/NBC_Sunday_Night_Football" target="_blank" rel="noopener">NBC Sunday Night Football</a>, <a href="https://en.wikipedia.org/wiki/NFL_Kickoff_Game" target="_blank" rel="noopener">NFL Kickoff Game</a>, <a href="https://en.wikipedia.org/wiki/AFC_Championship_Game" target="_blank" rel="noopener">AFC Championship Game</a>, <a href="https://en.wikipedia.org/wiki/Monday_Night_Football" target="_blank" rel="noopener">Monday Night Football</a> and <a href="https://en.wikipedia.org/wiki/List_of_most_watched_television_broadcasts_in_the_United_States" target="_blank" rel="noopener">List of most watched television broadcasts in the United States</a> (CC BY-SA 4.0), December 2026. Game-by-game audiences since 2022 are from <a href="https://www.sportsmediawatch.com/category/ratings/" target="_blank" rel="noopener">Sports Media Watch</a>’s weekly ratings reports (Nielsen figures as it reported them), each linked to its article; window averages are marked. Matchups and scores are this site’s own. Super Bowl I aired on CBS and NBC at once; its audience is the two added together. Ad prices are not adjusted for inflation.</p>
 </div></main>
 
 <main class="band" style="padding-top:0" id="vPO" hidden><div class="wrap">
@@ -609,6 +616,9 @@ function setupRat(){
   $('rtTbl').onclick=e=>{const tr=e.target.closest('tr[data-k]');if(tr){const [id,y]=tr.dataset.k.split('|');go(`season/${id}/${y}`)}};
   $('rtTop').onclick=$('rtTbl').onclick;
   $('rtTeams').onclick=e=>{const tr=e.target.closest('tr[data-id]');if(tr)go('team/'+tr.dataset.id)};
+  $('rtReg').onclick=e=>{const tr=e.target.closest('tr[data-id]');if(tr){$('rtGt').value=tr.dataset.id;setSeg('rtGs','a');drawRatG();$('rtG').scrollIntoView({behavior:'smooth',block:'start'})}};
+  $('rtG').onclick=$('rtRegTop').onclick=e=>{if(e.target.closest('a'))return;const tr=e.target.closest('tr[data-k]');if(tr){const [id,y]=tr.dataset.k.split('|');go(`season/${id}/${y}`)}};
+  seg('rtGo',drawRatG);$('rtGt').onchange=drawRatG;
 }
 async function routeRat(){
   if(!RT.d){try{RT.d=await J('ratings.json')}catch(e){$('rtNote').textContent='Could not load the ratings: '+e.message;return}
@@ -621,6 +631,13 @@ async function routeRat(){
     for(const x of RT.sb){const nb=RT.sb.filter(o=>o!==x&&Math.abs(o.s-x.s)<=4),n=nb.length,ms=nb.reduce((a,o)=>a+o.s,0)/n,mv=nb.reduce((a,o)=>a+o.v,0)/n;
       const b=nb.reduce((a,o)=>a+(o.s-ms)*(o.v-mv),0)/nb.reduce((a,o)=>a+(o.s-ms)**2,0);x.e=x.v/(mv+b*(x.s-ms))-1}
     RT.sb[0].e=null}   // Super Bowl I aired on two networks at once: its total is not comparable
+  if(!RT.g){try{const d=await J('smw.json'),gi={};for(const g of G)gi[g[1]+g[2]]=g;
+      RT.art=d.a;RT.g=d.g.map(r=>{const [s,dt,a,h,v,net,w,ai]=r,g=gi[dt+h];return {s,dt,a,h,v,net,w,ai,ap:g?g[5]:null,hp:g?g[4]:null,f:g?g[7]:''}});
+      const ys=[...new Set(RT.g.map(x=>x.s))].sort();
+      $('rtGs').innerHTML=`<button data-v="a" aria-pressed="true">All</button>`+ys.map(y=>`<button data-v="${y}" aria-pressed="false">${y}</button>`).join('');seg('rtGs',drawRatG);
+      const ids=[...new Set(RT.g.flatMap(x=>[x.a,x.h]))].sort((p,q)=>TM[p].nm.localeCompare(TM[q].nm));
+      $('rtGt').innerHTML='<option value="">All teams</option>'+ids.map(id=>`<option value="${id}">${esc(TM[id].nm)}</option>`).join('');
+    }catch(e){RT.g=[];$('rtGNote').textContent='Could not load the game-by-game figures: '+e.message}}
   drawRat();
 }
 const rtM=v=>v==null?'—':v.toFixed(1)+'M';
@@ -630,7 +647,7 @@ function drawRat(){
   const sb=RT.sb,last=sb[sb.length-1],top=[...sb].sort((a,b)=>b.v-a.v)[0],first=sb[0],snf=RT.d.snf[RT.d.snf.length-1];
   const nfl=RT.d.all.filter(a=>a[4]).length;
   $('rtFacts').innerHTML=[[rtM(top.v),`Biggest audience: Super Bowl ${roman(top.n)}`],[`${nfl} of ${RT.d.all.length}`,'Super Bowls in TV’s all-time top 20'],[rtM(last.v),`Super Bowl ${roman(last.n)}, ${last.s+1}`],[rtM(first.v),'Super Bowl I, 1967'],[rtAd(last.ad),`30-second ad, ${last.s+1} (${rtAd(sb[1].ad)} in 1968)`],[rtM(snf[1]),`<i>Sunday Night Football</i>, ${snf[0]} average`]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
-  drawRatSb();drawRatWin();drawRatTbl();
+  drawRatSb();drawRatWin();drawRatTbl();drawRatReg();drawRatG();
   // teams: average of each appearance's audience against its era
   const tm={};for(const x of sb)for(const id of [x.w,x.l]){if(!id||x.e==null)continue;(tm[id]=tm[id]||[]).push(x)}
   const rows=Object.entries(tm).filter(([,a])=>a.length>=2).map(([id,a])=>({id,a,e:a.reduce((s,x)=>s+x.e,0)/a.length,v:a.reduce((s,x)=>s+x.v,0)/a.length})).sort((a,b)=>b.e-a.e);
@@ -639,6 +656,32 @@ function drawRat(){
   $('rtAll').innerHTML=`<thead><tr><th>#</th><th class="l">Broadcast</th><th>Year</th><th>Viewers</th></tr></thead><tbody>${RT.d.all.map(a=>`<tr style="${a[4]?'':'font-weight:600'}"><td>${a[0]}</td><td class="l">${esc(a[1])}</td><td>${a[3]||''}</td><td>${rtM(a[2])}</td></tr>`).join('')}</tbody>`;
   $('rtTop').innerHTML=`<thead><tr><th>#</th><th class="l">Game</th><th>Season</th><th class="l">Date</th><th class="l">Network</th><th>Viewers</th><th class="l">Why</th></tr></thead><tbody>${RT.d.top.map((t,i)=>{const [s,d,a,ap,h,hp,net,v,why]=t,w=ap>hp?a:h;
     return `<tr data-k="${w}|${s}"><td>${i+1}</td><td class="l">${lg(a,s)}${esc(nick(tname(a,s)))} ${ap} at ${lg(h,s)}${esc(nick(tname(h,s)))} ${hp}</td><td>${s}</td><td class="l">${esc(d)}</td><td class="l">${esc(net.replace(/ \/ /g,', '))}</td><td>${rtM(v)}</td><td class="l" style="white-space:normal">${esc(why.replace(/ \/ /g,'; '))}</td></tr>`}).join('')}</tbody>`;
+}
+const rtGame=x=>`${lg(x.a,x.s)}${esc(nick(tname(x.a,x.s)))}${x.ap!=null?' '+x.ap:''} at ${lg(x.h,x.s)}${esc(nick(tname(x.h,x.s)))}${x.hp!=null?' '+x.hp:''}`;
+const rtWin=x=>x.ap==null?x.h:x.ap>x.hp?x.a:x.h;
+const rtKind=x=>({d:'Divisional',w:'Wild Card',c:'Conf. title'})[x.f]||'';
+const rtDate=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+function drawRatReg(){
+  if(!RT.g||!RT.g.length){$('rtReg').innerHTML=$('rtRegTop').innerHTML='';return}
+  // regular-season single games only; each figure is set against the median game of its season, so a team seen
+  // mostly in 2025-26 (new Nielsen method) is not favoured over one seen mostly in 2022
+  const reg=RT.g.filter(x=>!x.w&&!x.f),med={};
+  for(const y of new Set(reg.map(x=>x.s))){const v=reg.filter(x=>x.s===y).map(x=>x.v).sort((a,b)=>a-b);med[y]=v[v.length>>1]}
+  const tm={};for(const x of reg)for(const id of [x.a,x.h])(tm[id]=tm[id]||[]).push(x);
+  const rows=Object.entries(tm).filter(([,a])=>a.length>=4).map(([id,a])=>({id,n:a.length,v:a.reduce((s,x)=>s+x.v,0)/a.length,r:a.reduce((s,x)=>s+x.v/med[x.s],0)/a.length,b:[...a].sort((p,q)=>q.v-p.v)[0]})).sort((a,b)=>b.r-a.r);
+  $('rtRegNote').textContent=`Every team with four or more regular-season games in the reports (${reg.length} games since 2022), averaged. “vs typical” sets each game against the median reported game of its season (${Object.entries(med).map(([y,v])=>y+': '+v.toFixed(1)+'M').join(', ')}). The reports cover the national windows (prime time, Thanksgiving, Christmas, the late-afternoon national game), so these are the teams' biggest stages, not every game. Tap a team for its games.`;
+  $('rtReg').innerHTML=`<thead><tr><th>#</th><th class="l">Team</th><th>Games</th><th>Avg. viewers</th><th>vs typical</th><th class="l">Biggest</th></tr></thead><tbody>${rows.map((o,i)=>`<tr data-id="${o.id}"><td>${i+1}</td><td class="l">${lg(o.id)}${esc(nick(TM[o.id].nm))}</td><td>${o.n}</td><td>${rtM(o.v)}</td><td style="color:${o.r>=1?'var(--c3)':'var(--c2)'}">${o.r>=1?'+':''}${((o.r-1)*100).toFixed(0)}%</td><td class="l">${rtM(o.b.v)} vs ${esc(nick(tname(o.b.a===o.id?o.b.h:o.b.a,o.b.s)))}, ${o.b.s}</td></tr>`).join('')}</tbody>`;
+  $('rtRegTop').innerHTML=`<thead><tr><th>#</th><th class="l">Game</th><th class="l">Date</th><th class="l">Network</th><th>Viewers</th></tr></thead><tbody>${[...reg].sort((a,b)=>b.v-a.v).slice(0,15).map((x,i)=>`<tr data-k="${rtWin(x)}|${x.s}"><td>${i+1}</td><td class="l">${rtGame(x)}</td><td class="l">${rtDate(x.dt)}</td><td class="l">${esc(x.net)||'—'}</td><td>${rtM(x.v)}</td></tr>`).join('')}</tbody>`;
+}
+function drawRatG(){
+  if(!RT.g||!RT.g.length){$('rtG').innerHTML='';return}
+  const y=segv('rtGs'),t=$('rtGt').value,o=segv('rtGo');
+  let a=RT.g.filter(x=>(y==='a'||x.s===+y)&&(!t||x.a===t||x.h===t));
+  a=o==='v'?[...a].sort((p,q)=>q.v-p.v):[...a].sort((p,q)=>p.dt<q.dt?1:-1);
+  const n=a.length,cap=t||y!=='a'?400:100;a=a.slice(0,cap);
+  $('rtG').innerHTML=`<thead><tr><th class="l">Game</th><th class="l">Date</th><th class="l">Network</th><th>Viewers</th><th class="l">Source</th></tr></thead><tbody>${a.map(x=>{const ar=RT.art[x.ai];
+    return `<tr data-k="${rtWin(x)}|${x.s}"><td class="l">${rtGame(x)}${rtKind(x)?` <span class="note">${rtKind(x)}</span>`:''}</td><td class="l">${rtDate(x.dt)}</td><td class="l">${esc(x.net)||'—'}</td><td>${rtM(x.v)}${x.w?'<sup title="Average of the regional window this game led">w</sup>':''}</td><td class="l"><a href="${esc(ar[2])}" target="_blank" rel="noopener" title="${esc(ar[1])}">SMW, ${rtDate(ar[0]).replace(/, \d{4}$/,'')}</a></td></tr>`}).join('')}</tbody>`;
+  $('rtGNote').innerHTML=`${n} game${n===1?'':'s'}${n>cap?`, the top ${cap} shown`:''}. <sup>w</sup>: the average of a regional Sunday-afternoon window this game led in most markets, not the game alone. Network blank where the report didn’t say. Figures are Nielsen’s as Sports Media Watch first reported them after the game (most later revisions are small); from 2025 they include Nielsen’s smart-TV and streaming data, so they run higher than earlier seasons. Tap a game for the winner’s season.`;
 }
 function drawRatSb(){
   const k=segv('rtSb'),sb=RT.sb.filter(x=>k==='v'?x.v:k==='r'?x.r:x.ad),y0=1966,y1=RT.sb[RT.sb.length-1].s;
