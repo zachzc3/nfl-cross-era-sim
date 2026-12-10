@@ -110,13 +110,13 @@ footer{color:var(--mute);font-size:13px}
 @media(max-width:760px){.pick,.teams,.grid2{grid-template-columns:minmax(0,1fr)}.vs{padding:0;text-align:center}.tm.b{grid-template-columns:minmax(0,1fr) auto;text-align:left}.tm.b .sc{order:0}.facts,.facts.six{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.efig{height:320px}}
 </style>
 <script>/* bump DATA_V whenever a .json data file changes, so browsers fetch the new copy */
-const DATA_V='20261209g';</script>
+const DATA_V='20261209h';</script>
 </head>
 <body>
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1 id="h1">Any team, any season, one field</h1>
 <p class="lede" id="lede">Pick two NFL team-seasons from 1920 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1920, AFL and AAFC included.</p>
-<nav class="tabs" aria-label="Views"><a href="#sim">Head to head</a><a href="#elo">Elo by team</a><a href="#team">Team history</a><a href="#season">Season</a><a href="#coach">Coaches</a><a href="#tree">Coaching tree</a><a href="#draft">Draft</a><a href="#stadiums">Stadiums</a><a href="#rivalries">Rivalries</a><a href="#schedules">Schedules</a><a href="#playoffs">Playoffs &amp; Super Bowl</a><a href="#upsets">Upsets</a></nav>
+<nav class="tabs" aria-label="Views"><a href="#sim">Head to head</a><a href="#elo">Elo by team</a><a href="#team">Team history</a><a href="#season">Season</a><a href="#coach">Coaches</a><a href="#tree">Coaching tree</a><a href="#draft">Draft</a><a href="#stadiums">Stadiums</a><a href="#rivalries">Rivalries</a><a href="#schedules">Schedules</a><a href="#fanbase">Fanbase</a><a href="#playoffs">Playoffs &amp; Super Bowl</a><a href="#upsets">Upsets</a></nav>
 </div></header>
 
 <main class="band" style="padding-top:0" id="vSim"><div class="wrap">
@@ -298,6 +298,25 @@ const DATA_V='20261209g';</script>
 <p class="note">Computed from every game since 1920 (FiveThirtyEight and nflverse) and this site’s Elo ratings. The current season counts only games already played.</p>
 </div></main>
 
+<main class="band" style="padding-top:0" id="vFan" hidden><div class="wrap">
+<div class="ectl">
+  <div class="sm"><label for="fnYear">Season</label><select id="fnYear"></select></div>
+  <div class="grow"><label for="fnTeam">Team</label><select id="fnTeam"><option value="">Every team: each county’s favourite</option></select></div>
+</div>
+<section class="board" style="margin-top:16px"><div class="facts six" id="fnFacts"></div></section>
+<div class="card" style="margin-top:20px"><h2 id="fnMapH">Every county’s favourite team</h2>
+<p class="note" style="margin:0 0 8px" id="fnMapNote"></p>
+<div class="fig" id="fnMapFig" style="min-height:0;aspect-ratio:975/610"><svg id="fnMap" viewBox="0 0 975 610" role="img" aria-label="Map of modelled NFL fandom by county"></svg><div class="tip" id="fnTip" hidden></div></div>
+<p class="note">A model, not a survey: each county’s pull toward each team grows with the team’s years in its home market, its titles (recent ones count most) and its last five seasons’ Elo, and falls with distance from its stadium; a small share of every county follows the league’s biggest names wherever they play. Tap a county for its split. Population: U.S. Census Bureau 2020 estimates, held fixed for every season.</p></div>
+<div class="card" id="fnCounty" style="margin-top:20px" hidden></div>
+<div class="grid2" style="margin-top:20px">
+ <div class="card"><h2 id="fnTblH">Biggest fanbases</h2><p class="note" style="margin:0 0 8px">Every team that season by modelled fans (each county’s population times the team’s share there), with the counties and states where it is the favourite. Tap a team for its map.</p><div class="scroll" style="max-height:560px;overflow-y:auto"><table class="click" id="fnTbl"></table></div></div>
+ <div class="card"><h2>States</h2><p class="note" style="margin:0 0 8px">Each state’s favourite team that season and its share of the state’s fans, then the runner-up.</p><div class="scroll" style="max-height:560px;overflow-y:auto"><table class="click" id="fnStates"></table></div></div>
+</div>
+<div class="card" style="margin-top:20px"><h2 id="fnChartH">Share of the country’s fans, 1920 to now</h2><p class="note" style="margin:0 0 8px" id="fnChartNote"></p><div class="fig" style="min-height:0;aspect-ratio:900/320"><svg id="fnChart" viewBox="0 0 900 320" role="img" aria-label="Modelled share of fans by season"></svg><div class="tip" id="fnChartTip" hidden></div></div></div>
+<p class="note">Built only from this site’s own data (team homes from Wikipedia, titles and Elo from every game since 1920) and U.S. Census population and county maps (via us-atlas). Polls, ticket sales and social-media maps of fandom were used only to check the model, not in it. Early clubs with no known home ground are left out.</p>
+</div></main>
+
 <main class="band" style="padding-top:0" id="vPO" hidden><div class="wrap">
 <div class="ectl"><div><label>Show</label><div class="seg" id="poSort"><button data-v="year" aria-pressed="true">By season</button><button data-v="elo" aria-pressed="false">Champions ranked by Elo</button></div></div></div>
 <div class="card" style="margin-top:16px"><h2 id="poH">Every champion</h2><p class="note" style="margin:0 0 8px">NFL champions 1920–31 by standings; title games from 1932 (AAFC 1946–49 and AFL 1960–69 apart); one champion, the Super Bowl winner, from 1966. Tap a row for the champion's season.</p><div class="scroll" style="max-height:640px;overflow-y:auto"><table class="click" id="poTbl"></table></div></div>
@@ -316,7 +335,7 @@ const DATA_V='20261209g';</script>
 </div></main>
 
 <footer class="band"><div class="wrap">
-<p>Game results: 1920–2022 from FiveThirtyEight's <a href="https://github.com/fivethirtyeight/data/tree/master/nfl-elo">NFL Elo data</a> (CC BY 4.0), 2023 on from <a href="https://github.com/nflverse/nflverse-data">nflverse</a>'s schedules (CC BY 4.0). Team names by season, head coaches and coaching careers from Wikipedia (CC BY-SA). Draft picks from Wikipedia's yearly draft articles (CC BY-SA). Stadiums from Wikipedia (CC BY-SA). Rivalry points from Know Rivalry (CC BY-SA). Base map: U.S. Census via us-atlas. Team logos are trademarks of their teams, shown for identification. Elo, points ratings and simulations computed for this page. Not affiliated with the NFL. A companion to the <a href="https://zachzc3.github.io/cfb-cross-era-sim/">Cross-Era College Football Simulator</a>.</p>
+<p>Game results: 1920–2022 from FiveThirtyEight's <a href="https://github.com/fivethirtyeight/data/tree/master/nfl-elo">NFL Elo data</a> (CC BY 4.0), 2023 on from <a href="https://github.com/nflverse/nflverse-data">nflverse</a>'s schedules (CC BY 4.0). Team names by season, head coaches and coaching careers from Wikipedia (CC BY-SA). Draft picks from Wikipedia's yearly draft articles (CC BY-SA). Stadiums from Wikipedia (CC BY-SA). Rivalry points from Know Rivalry (CC BY-SA). Base maps: U.S. Census via us-atlas; county population: U.S. Census Bureau. Team logos are trademarks of their teams, shown for identification. Elo, points ratings and simulations computed for this page. Not affiliated with the NFL. A companion to the <a href="https://zachzc3.github.io/cfb-cross-era-sim/">Cross-Era College Football Simulator</a>.</p>
 </div></footer>
 
 <script>
@@ -356,8 +375,8 @@ function setSeg(id,v){for(const x of $(id).children)x.setAttribute('aria-pressed
 function rangeOptions(a,b,from,to){const ys=[];for(let y=M.firstSeason;y<=M.lastSeason;y++)ys.push(y);for(const s of [a,b])s.innerHTML=ys.map(y=>`<option>${y}</option>`).join('');a.value=from;b.value=to}
 
 /* ---------------- routing ---------------- */
-const VIEWS={sim:'vSim',elo:'vElo',team:'vTeam',season:'vSeason',coach:'vCoach',tree:'vTree',draft:'vDraft',stadiums:'vStad',rivalries:'vRiv',schedules:'vSch',playoffs:'vPO',upsets:'vUp'};
-const H1={sim:'Any team, any season, one field',elo:'Elo by team, every game since 1920',team:'Team history',season:'One season, game by game',coach:'Head coaches',tree:'The coaching tree',draft:'The draft',stadiums:'Stadiums and home field',rivalries:'Rivalries',schedules:'Strength of schedule',playoffs:'Playoffs & Super Bowl',upsets:'Biggest upsets'};
+const VIEWS={sim:'vSim',elo:'vElo',team:'vTeam',season:'vSeason',coach:'vCoach',tree:'vTree',draft:'vDraft',stadiums:'vStad',rivalries:'vRiv',schedules:'vSch',fanbase:'vFan',playoffs:'vPO',upsets:'vUp'};
+const H1={sim:'Any team, any season, one field',elo:'Elo by team, every game since 1920',team:'Team history',season:'One season, game by game',coach:'Head coaches',tree:'The coaching tree',draft:'The draft',stadiums:'Stadiums and home field',rivalries:'Rivalries',schedules:'Strength of schedule',fanbase:'Where the fans are',playoffs:'Playoffs & Super Bowl',upsets:'Biggest upsets'};
 const LEDE={sim:'Pick two NFL team-seasons from 1920 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1920, AFL and AAFC included.',
 elo:'Up to three franchises, game by game, from their first season to the latest one.',
 team:'Every season a franchise has played, under every name it has had.',
@@ -367,6 +386,7 @@ tree:'Who coached under whom: 541 head coaches in one family tree, back to the 1
 draft:'Every pick since the first draft in 1936, mapped by college, by position, and by who became a Pro Bowler or a Hall of Famer.',
 stadiums:'Every home stadium since 1920 on one map, and how much home field has been worth: by stadium, by team, under a roof or in the open air, and season by season.',
 rivalries:'Every series between two franchises since 1920, and the rivalries fans feel most, from the Know Rivalry surveys: records, streaks, upsets and every meeting.',
+fanbase:'A model of every team’s fans, county by county, in any season since 1920: built from where each team plays, how long it has been there, its titles and its recent form.',
 schedules:'How hard every team’s schedule was, from its opponents’ Elo ratings going into each game: by season, by team, the hardest and easiest since 1920, and the toughest roads to a title.',
 playoffs:'Every league champion since 1920, every Super Bowl, and how each franchise has done in January.',
 upsets:'The games Elo was surest about, and got wrong.'};
@@ -375,13 +395,13 @@ function route(){
   for(const [k,id] of Object.entries(VIEWS))$(id).hidden=k!==v;
   for(const a of document.querySelectorAll('.tabs a'))a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   $('h1').textContent=H1[v];$('lede').textContent=LEDE[v];
-  ({sim:routeSim,elo:routeElo,team:routeTeam,season:routeSeason,coach:routeCoach,tree:routeTree,draft:routeDraft,stadiums:routeStad,rivalries:routeRiv,schedules:routeSch,playoffs:drawPO,upsets:drawUp})[v](parts.slice(1));
+  ({sim:routeSim,elo:routeElo,team:routeTeam,season:routeSeason,coach:routeCoach,tree:routeTree,draft:routeDraft,stadiums:routeStad,rivalries:routeRiv,schedules:routeSch,fanbase:routeFan,playoffs:drawPO,upsets:drawUp})[v](parts.slice(1));
 }
 function go(h){if(location.hash==='#'+h)route();else location.hash=h}
 function init(){
   $('mK').textContent=`K = ${M.K} and ${M.HFA} Elo of home field`;$('mPer').textContent=M.perElo.toFixed(3);$('mSd').textContent=M.sd.toFixed(1);
   $('thru').textContent=`Data runs through games of ${new Date(M.lastDate+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}.`;
-  setupSim();setupElo();setupTeam();setupSeason();setupCoach();setupTree();setupDraft();setupStad();setupRiv();setupSch();setupPO();setupUp();
+  setupSim();setupElo();setupTeam();setupSeason();setupCoach();setupTree();setupDraft();setupStad();setupRiv();setupSch();setupFan();setupPO();setupUp();
   addEventListener('hashchange',route);route();
   addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{if(!$('vElo').hidden)drawElo();if(!$('vSim').hidden&&lastSim)drawHist(lastSim);if(!$('vUp').hidden)drawUpChart()},150)});
 }
@@ -1068,6 +1088,121 @@ function drawSch(){
   const srt=[...SCH.all].sort((a,b)=>a.o.xp-b.o.xp);
   $('scHard').innerHTML=lst(srt.slice(0,50));$('scEasy').innerHTML=lst(srt.slice(-50).reverse());
   $('scRoad').innerHTML=`<thead><tr><th>#</th><th class="l">Champion</th><th>Playoff games</th><th>Opp. avg Elo</th><th class="l">Beat</th></tr></thead><tbody>${SCH.road.map((x,i)=>`<tr data-k="${x.k}"><td>${i+1}</td><td class="l">${lg(x.r.id,x.r.s)}${x.r.s} ${esc(x.r.nm)} <small class="note">${x.r.lg}</small></td><td>${x.gs.length}</td><td>${Math.round(x.avg)}</td><td class="l"><small>${x.gs.map(([g,h])=>{const o=h?g[3]:g[2];return`${esc(tname(o,g[0]).split(' ').pop())} (${Math.round(h?g[9]:g[8])})`}).join(', ')}</small></td></tr>`).join('')}</tbody>`;
+}
+
+/* ---------------- fanbase ---------------- */
+// Model knobs: market years (a1), winning and titles over the decades (a2, decay, ch), last five seasons' Elo (a3), distance (d0, beta), national pull (lam, kap)
+const FNP={a1:.5,a2:.12,a3:.3,d0:25,beta:2,lam:.08,kap:1.2,decay:.98,ch:1};
+const FN={d:null,cache:{},team:'',y:0,sel:null};
+function fnLoc(id,y){const r=FN.d.loc[id];if(!r)return null;let c=null;for(const x of r){if(x[0]>y)break;c=x}return c||r[0]}
+function fnMiles(la1,lo1,la2,lo2){const k=Math.PI/180,dx=(lo2-lo1)*k*Math.cos((la1+la2)/2*k),dy=(la2-la1)*k;return 3959*Math.sqrt(dx*dx+dy*dy)}
+function fnModel(y){
+  if(FN.cache[y])return FN.cache[y];
+  const tm=[];
+  for(const t of T){const r=SX[t.id+'|'+y];if(!r)continue;const c=fnLoc(t.id,y);if(!c)continue;
+    let yrs=0,tw=0,fs=0,fn=0;
+    for(let s=t.first;s<=y;s++){const q=SX[t.id+'|'+s];if(!q)continue;
+      const cs=fnLoc(t.id,s);if(cs&&fnMiles(c[1],c[2],cs[1],cs[2])<100)yrs++;
+      tw+=Math.pow(FNP.decay,y-s)*((q.w-q.l)/Math.max(1,q.w+q.l+q.t)+FNP.ch*(q.champ?1:0));
+      if(s>y-5){fs+=q.eloEnd-M.mean;fn++}}
+    const form=fn?fs/fn/100:0;
+    tm.push({id:t.id,lat:c[1],lon:c[2],yrs,tw,form,A:Math.exp(FNP.a1*Math.log(1+yrs)+FNP.a2*tw+FNP.a3*form)})}
+  const nat=tm.map(t=>Math.pow(t.A,FNP.kap)),ns=nat.reduce((a,b)=>a+b,0);
+  const n=tm.length,C=FN.c,sh=new Float32Array(C.length*n),fans=new Float64Array(n),won=new Int32Array(n),top=new Int16Array(C.length);
+  const u=new Float64Array(n);
+  C.forEach((c,i)=>{let su=0;for(let j=0;j<n;j++){const t=tm[j];u[j]=t.A*Math.pow(fnMiles(c.lat,c.lon,t.lat,t.lon)+FNP.d0,-FNP.beta);su+=u[j]}
+    let b=0,bv=-1;for(let j=0;j<n;j++){const v=(1-FNP.lam)*u[j]/su+FNP.lam*nat[j]/ns;sh[i*n+j]=v;fans[j]+=v*c.pop;if(v>bv){bv=v;b=j}}
+    top[i]=b;won[b]++});
+  // states: population-weighted shares
+  const st={};C.forEach((c,i)=>{const o=st[c.st]||(st[c.st]={pop:0,f:new Float64Array(n)});o.pop+=c.pop;for(let j=0;j<n;j++)o.f[j]+=sh[i*n+j]*c.pop});
+  const stw=new Int32Array(n);for(const o of Object.values(st)){let b=0;for(let j=1;j<n;j++)if(o.f[j]>o.f[b])b=j;o.top=b;stw[b]++}
+  const tot=C.reduce((a,c)=>a+c.pop,0);
+  return FN.cache[y]={y,tm,n,sh,fans,won,top,st,stw,tot};
+}
+function setupFan(){
+  const ys=[];for(let y=M.lastSeason;y>=M.firstSeason;y--)ys.push(y);$('fnYear').innerHTML=ys.map(y=>`<option>${y}</option>`).join('');
+  teamOptions($('fnTeam'));
+  const nav=()=>go('fanbase/'+$('fnYear').value+($('fnTeam').value?'/'+$('fnTeam').value:''));
+  $('fnYear').onchange=nav;$('fnTeam').onchange=nav;
+  const pickT=e=>{const tr=e.target.closest('[data-t]');if(tr)go('fanbase/'+FN.y+'/'+tr.dataset.t)};
+  $('fnTbl').onclick=pickT;$('fnStates').onclick=pickT;$('fnCounty').onclick=pickT;
+  $('fnChart').onclick=e=>{const el=e.target.closest('[data-y]');if(el)go('fanbase/'+el.dataset.y+(FN.team?'/'+FN.team:''))};
+}
+async function routeFan(p){
+  if(!FN.d){$('fnMapNote').textContent='Loading the county map…';
+    try{const [d,topo,g]=await Promise.all([J('fanbase.json'),J('counties.json'),geoBase()]);
+      const pth=d3.geoPath(g.proj),feats=topojson.feature(topo,topo.objects.counties).features;
+      FN.d=d;FN.c=[];const paths=[];
+      for(const f of feats){const pop=d.pop[f.id];const pd=pth(f);if(!pd||pop==null)continue;const [lon,lat]=d3.geoCentroid(f);
+        paths.push(`<path d="${pd}" data-i="${FN.c.length}"/>`);FN.c.push({id:f.id,nm:f.properties.name,st:f.id.slice(0,2),lat,lon,pop})}
+      FN.stn={};for(const f of topojson.feature(topo,topo.objects.states).features)FN.stn[f.id]=f.properties.name;
+      const mesh=pth(topojson.mesh(topo,topo.objects.states,(a,b)=>a!==b));
+      $('fnMap').innerHTML=`<g id="fnC" stroke-width=".25">${paths.join('')}</g><path d="${mesh}" fill="none" stroke="var(--card)" stroke-width="1.1" pointer-events="none"/><g id="fnPins"></g>`;
+      FN.els=[...$('fnC').children];
+      const svg=$('fnMap'),tip=$('fnTip');
+      svg.onmousemove=e=>{const el=e.target.closest('[data-i]');if(!el){tip.hidden=true;return}const i=+el.dataset.i;tip.innerHTML=fnCountyTip(i);tip.hidden=false;
+        const r=svg.getBoundingClientRect();tip.style.left=Math.min(e.clientX-r.left+14,r.width-260)+'px';tip.style.top=(e.clientY-r.top+14)+'px'};
+      svg.onmouseleave=()=>tip.hidden=true;
+      svg.onclick=e=>{const el=e.target.closest('[data-i]');if(el){FN.sel=+el.dataset.i;drawFanCounty();$('fnCounty').scrollIntoView({behavior:'smooth',block:'nearest'})}};
+    }catch(e){$('fnMapNote').textContent='Could not load the map: '+e.message;console.error(e);return}}
+  const y=Math.min(Math.max(+p[0]||M.lastSeason,M.firstSeason),M.lastSeason);
+  FN.y=y;$('fnYear').value=y;FN.team=p[1]&&SX[p[1]+'|'+y]&&FN.d.loc[p[1]]?p[1]:'';$('fnTeam').value=FN.team;
+  drawFan();
+}
+const fnPct=v=>(v*100).toFixed(v<.1?1:0)+'%';
+const fnM=v=>v>=1e6?(v/1e6).toFixed(1)+'M':Math.round(v/1e3)+'K';
+function fnSplit(i,k){const m=fnModel(FN.y),o=[];for(let j=0;j<m.n;j++)o.push([m.tm[j].id,m.sh[i*m.n+j]]);return o.sort((a,b)=>b[1]-a[1]).slice(0,k)}
+function fnCountyTip(i){const c=FN.c[i];return `<b>${esc(c.nm)}, ${esc(FN.stn[c.st]||'')}</b><br>${fnSplit(i,3).map(([id,v])=>`${lg(id,FN.y)}${esc(tname(id,FN.y))} ${fnPct(v)}`).join('<br>')}`}
+function drawFanCounty(){
+  const box=$('fnCounty');if(FN.sel==null){box.hidden=true;return}const c=FN.c[FN.sel];box.hidden=false;
+  box.innerHTML=`<h2>${esc(c.nm)}, ${esc(FN.stn[c.st]||'')} in ${FN.y}</h2><p class="note" style="margin:0 0 8px">Population ${c.pop.toLocaleString()} (2020). The modelled split of its fans; tap a team for its map.</p><div class="scroll"><table class="click"><thead><tr><th>#</th><th class="l">Team</th><th>Share</th><th>Miles away</th></tr></thead><tbody>${fnSplit(FN.sel,10).map(([id,v],i)=>{const L=fnLoc(id,FN.y);return `<tr data-t="${id}"><td>${i+1}</td><td class="l">${lg(id,FN.y)}${esc(tname(id,FN.y))}</td><td>${fnPct(v)}</td><td>${Math.round(fnMiles(c.lat,c.lon,L[1],L[2])).toLocaleString()}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+function drawFan(){
+  const m=fnModel(FN.y),y=FN.y,ix={};m.tm.forEach((t,j)=>ix[t.id]=j);
+  const j0=FN.team?ix[FN.team]:-1;
+  // map
+  if(j0<0){FN.els.forEach((el,i)=>{const col=TM[m.tm[m.top[i]].id]?.c1||'#888';el.setAttribute('fill',col);el.setAttribute('stroke',col);el.removeAttribute('fill-opacity')})}
+  else{const col=TM[FN.team].c1;let mx=0;for(let i=0;i<FN.c.length;i++)mx=Math.max(mx,m.sh[i*m.n+j0]);
+    FN.els.forEach((el,i)=>{const v=m.sh[i*m.n+j0];el.setAttribute('fill',col);el.setAttribute('fill-opacity',(.06+.94*Math.sqrt(v/mx)).toFixed(3));el.setAttribute('stroke','none')})}
+  geoBase().then(g=>{$('fnPins').innerHTML=m.tm.map(t=>{const xy=g.proj([t.lon,t.lat]);if(!xy)return'';const on=t.id===FN.team;return `<circle cx="${xy[0].toFixed(1)}" cy="${xy[1].toFixed(1)}" r="${on?5:3}" fill="#fff" stroke="#111" stroke-width="1.2" pointer-events="none"/>`}).join('')});
+  $('fnMapH').textContent=j0<0?`Every county’s favourite team, ${y}`:`${tname(FN.team,y)} fans, ${y}`;
+  $('fnMapNote').textContent=j0<0?`${m.n} teams. Each county is shaded in the colour of the team with the largest modelled share of its fans; white dots are home stadiums.`:`Darker shading is a larger share of the county’s fans (strongest county ${fnPct(Math.max(...FN.c.map((c,i)=>m.sh[i*m.n+j0])))}).`;
+  // facts
+  const ord=[...m.tm.keys()].sort((a,b)=>m.fans[b]-m.fans[a]);
+  if(j0<0){const b=ord[0],w=[...m.tm.keys()].sort((a,c)=>m.won[c]-m.won[a])[0];
+    $('fnFacts').innerHTML=[[m.n,'Teams'],[esc(nick(tname(m.tm[b].id,y))),'Biggest fanbase'],[fnPct(m.fans[b]/m.tot),'Its share of the country'],[esc(nick(tname(m.tm[w].id,y))),'Most counties'],[m.won[w].toLocaleString(),'Counties it leads'],[FN.c.length.toLocaleString(),'Counties mapped']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')}
+  else{const t=m.tm[j0],home=FN.c.reduce((b,c,i)=>{const d=fnMiles(c.lat,c.lon,t.lat,t.lon);return d<b[0]?[d,i]:b},[1e9,0])[1];
+    $('fnFacts').innerHTML=[[`${ord.indexOf(j0)+1} of ${m.n}`,'Fanbase rank'],[fnM(m.fans[j0]),'Modelled fans'],[fnPct(m.fans[j0]/m.tot),'Share of the country'],[m.won[j0].toLocaleString(),'Counties it leads'],[m.stw[j0],'States it leads'],[fnPct(m.sh[home*m.n+j0]),'Share at home ('+esc(FN.c[home].nm)+')']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')}
+  // tables
+  $('fnTblH').textContent=`Biggest fanbases, ${y}`;
+  $('fnTbl').innerHTML=`<thead><tr><th>#</th><th class="l">Team</th><th>Fans</th><th>Share</th><th>Counties</th><th>States</th><th>Years home</th><th>Titles</th></tr></thead><tbody>${ord.map((j,i)=>{const t=m.tm[j];return `<tr data-t="${t.id}" class="${t.id===FN.team?'sel':''}"><td>${i+1}</td><td class="l">${lg(t.id,y)}${esc(tname(t.id,y))}</td><td>${fnM(m.fans[j])}</td><td>${fnPct(m.fans[j]/m.tot)}</td><td>${m.won[j]}</td><td>${m.stw[j]||''}</td><td>${t.yrs}</td><td>${S.filter(r=>r.id===t.id&&r.s<=y&&r.champ).length||''}</td></tr>`}).join('')}</tbody>`;
+  const sts=Object.entries(m.st).map(([k,o])=>{const r=[...o.f.keys()].sort((a,b)=>o.f[b]-o.f[a]);return{k,nm:FN.stn[k]||k,o,r}}).sort((a,b)=>a.nm.localeCompare(b.nm));
+  $('fnStates').innerHTML=`<thead><tr><th class="l">State</th><th class="l">Favourite</th><th>Share</th><th class="l">Runner-up</th><th>Share</th></tr></thead><tbody>${sts.map(({nm,o,r})=>{const a=m.tm[r[0]].id,b=m.tm[r[1]]?.id;return `<tr data-t="${a}" class="${a===FN.team||b===FN.team?'sel':''}"><td class="l">${esc(nm)}</td><td class="l">${lg(a,y)}${esc(nick(tname(a,y)))}</td><td>${fnPct(o.f[r[0]]/o.pop)}</td><td class="l">${b?lg(b,y)+esc(nick(tname(b,y))):''}</td><td>${b?fnPct(o.f[r[1]]/o.pop):''}</td></tr>`}).join('')}</tbody>`;
+  drawFanCounty();drawFanChart();
+}
+function drawFanChart(){
+  // share of fans by season: the chosen team, or the five biggest now
+  const y0=M.firstSeason,y1=M.lastSeason,ser={};
+  const cur=fnModel(FN.y),ids=FN.team?[FN.team]:[...cur.tm.keys()].sort((a,b)=>cur.fans[b]-cur.fans[a]).slice(0,5).map(j=>cur.tm[j].id);
+  for(let y=y0;y<=y1;y++){const m=fnModel(y);for(const id of ids){const j=m.tm.findIndex(t=>t.id===id);if(j>=0)(ser[id]=ser[id]||[]).push([y,m.fans[j]/m.tot])}}
+  const mx=Math.max(.05,...Object.values(ser).flat().map(p=>p[1]))*1.1;
+  const X=y=>60+(y-y0)/(y1-y0)*820,Y=v=>290-v/mx*270;
+  let g='';for(let v=0;v<=mx;v+=mx>.3?.1:.05)g+=`<line x1="60" x2="880" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="54" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${Math.round(v*100)}%</text>`;
+  for(let y=1920;y<=y1;y+=10)g+=`<text x="${X(y)}" y="310" text-anchor="middle" font-size="12" fill="var(--mute)">${y}</text>`;
+  g+=`<line x1="${X(FN.y)}" x2="${X(FN.y)}" y1="20" y2="290" stroke="var(--mute)" stroke-dasharray="3 3"/>`;
+  for(const id of ids){const p=ser[id]||[];if(!p.length)continue;const col=TM[id].c1;
+    // break the line where the team sat out
+    let d='',prev=null;for(const [y,v] of p){d+=(prev!=null&&y===prev+1?'L':'M')+X(y).toFixed(1)+' '+Y(v).toFixed(1);prev=y}
+    g+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.5"/>`;const l=p[p.length-1];g+=`<text x="${X(l[0])+4}" y="${Y(l[1])+4}" font-size="12" fill="${col}" stroke="var(--card)" stroke-width="3" paint-order="stroke">${esc(nick(TM[id].nm))}</text>`}
+  for(let y=y0;y<=y1;y++)g+=`<rect data-y="${y}" x="${X(y)-4}" y="20" width="8" height="270" fill="transparent"/>`;
+  const svg=$('fnChart');svg.innerHTML=g;
+  $('fnChartH').textContent=FN.team?`${TM[FN.team].nm}: share of the country’s fans, 1920 to now`:'Share of the country’s fans, 1920 to now';
+  $('fnChartNote').textContent=(FN.team?'The team’s':`The five biggest fanbases of ${FN.y}:`)+' modelled share of all U.S. fans each season. Tap a season to map it.';
+  const tip=$('fnChartTip');
+  svg.onmousemove=e=>{const el=e.target.closest('[data-y]');if(!el){tip.hidden=true;return}const y=+el.dataset.y;
+    tip.innerHTML=`<b>${y}</b><br>`+ids.map(id=>{const p=(ser[id]||[]).find(q=>q[0]===y);return p?`${esc(nick(tname(id,y)))} ${fnPct(p[1])}`:''}).filter(Boolean).join('<br>');tip.hidden=false;
+    const r=svg.getBoundingClientRect();tip.style.left=Math.min(e.clientX-r.left+14,r.width-200)+'px';tip.style.top=(e.clientY-r.top+14)+'px'};
+  svg.onmouseleave=()=>tip.hidden=true;
 }
 </script>
 </body>

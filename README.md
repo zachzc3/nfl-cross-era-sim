@@ -16,6 +16,7 @@ Live: https://zachzc3.github.io/nfl-cross-era-sim/
 - **Stadiums** (`#stadiums/Lambeau_Field`, or `#stadiums/GB` for a team): every home stadium since 1920 on one map (156 stadiums, coloured by the team that played there longest, sized by home games, faded once gone), with filters for team, years, roof and regular season or playoffs. A table of stadiums with tenants, opening year, capacity, roof, surface, home record and home edge; home edge by team, by roof and by decade; and a chart of home-field advantage season by season. Tapping a stadium shows its tenants, the names it went by and its best and worst home seasons.
 - **Rivalries** (`#rivalries/CHI-GB`, or `#rivalries/GB` for one team's rivals): the 61 NFL rivalries in the Know Rivalry fan surveys, ranked by the rivalry points both fan bases give each other, or every series ranked by games played or by how even it is. Each series shows both fan bases' points, the record, points, playoff record, longest and current streaks, a chart of the series lead game by game, records by decade, the biggest upsets and blowouts, and every meeting with its pregame Elo odds.
 - **Schedules** (`#schedules/2023/KC`): strength of schedule for every team-season, measured as the record a league-average team (Elo 1505) would expect against the same opponents at the same sites, beside the classic opponents' combined record. A season's teams ranked and plotted against their win share; one team's schedule game by game with each opponent's pregame Elo, an average team's chance and the team's own chance; the hardest and easiest schedules since 1920; and the toughest roads to a title, by the average Elo of the playoff teams each champion beat. Regular season, or with playoffs.
+- **Fanbase** (`#fanbase/1985/PIT`): a model of every team's fans in every U.S. county, for any season since 1920: each county's favourite team on a map (or one team's share, shaded), tap a county for its split; teams ranked by modelled fans, counties and states led; each state's favourite and runner-up; and each team's share of the country's fans season by season. A model built from where teams play and how they have done, not a survey (see below).
 - **Playoffs & Super Bowl** (`#playoffs`): every champion since 1920 (NFL by standings through 1931, title games after, AAFC 1946–49, AFL 1960–69, Super Bowls from the 1966 season), sortable by the champion's Elo, and each franchise's titles, Super Bowls and playoff record.
 - **Upsets** (`#upsets`): the 100 biggest upsets by the winner's pregame Elo chance, by team, span or playoffs only, and the share of games won by the Elo underdog each season.
 
@@ -29,6 +30,8 @@ Live: https://zachzc3.github.io/nfl-cross-era-sim/
 | Wikipedia | Every draft pick (the yearly "1985 NFL draft" articles, with their Pro Bowl marks); Hall of Famers ("List of Pro Football Hall of Fame inductees"); each college's location (the university article's coordinates); each team-season's home stadium (the season article's infobox) and each stadium's location, opening and closing years, capacity and surface (the stadium article) | CC BY-SA |
 | [Know Rivalry](https://knowrivalry.com/league/nfl/) (Tyler & Cobbs, fan surveys) | Rivalry points each team's fans give their rivals (the NFL team pages) | CC BY-SA |
 | [us-atlas](https://github.com/topojson/us-atlas) `states-10m` (`states.json`) | State outlines on the draft map, from the U.S. Census Bureau | ISC (Census data: public domain) |
+| [us-atlas](https://github.com/topojson/us-atlas) `counties-10m` (`counties.json`) | County outlines on the fanbase map (U.S. Census Bureau cartographic boundaries) | ISC (Census data: public domain) |
+| U.S. Census Bureau, [county population estimates, vintage 2020](https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/counties/totals/) (`co-est2020-alldata.csv`) | Each county's population (2020), in `fanbase.json` | Public domain (U.S. government work) |
 | ESPN's public logo CDN | Team logos (`logos/`, 96px PNGs of today's 32 franchises, as on the college site) | Trademarks of the teams, shown for identification only |
 
 538's own Elo columns and nflverse's betting-line columns are not read: Elo is computed here. Raw downloads live in `raw/` (git-ignored). Pro-Football-Reference is used only to check numbers, never as data.
@@ -60,7 +63,13 @@ python -I scripts/build_stadiums.py . raw                                 # agai
 # rivalries: save knowrivalry.com/league/nfl/ and each NFL team page it links (32 pages, one at a time) in raw/knowrivalry/
 python -I scripts/parse_rivalry.py raw/knowrivalry > raw/rivalry_points.json
 python -I scripts/build_rivalry.py . raw                                  # rivalries.json
+# fanbase: county shapes and population into raw/census/, then
+curl -L -o raw/census/counties-10m.json https://cdn.jsdelivr.net/npm/us-atlas@3/counties-10m.json
+curl -L -o raw/census/co-est2020.csv https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/counties/totals/co-est2020-alldata.csv
+python -I scripts/build_fanbase.py                                          # counties.json, fanbase.json (needs stadiums.json)
 ```
+
+**Fanbase.** No open dataset measures where NFL fans live: the well-known fan maps (Facebook likes, Twitter followers, ticket sales) are proprietary, so they are not used here. Instead each team has a pull A = exp(0.5 · ln(1 + seasons in its home market) + 0.12 · B + 0.3 · F), where B sums its seasons' (wins − losses) / games plus 1 for each title, every season counted at 0.98 per year of age, and F is its last five seasons' average Elo above 1505, in hundreds. A county's share for each team is 92% local, A / (miles to the stadium + 25)², normalised over every team playing that season, and 8% national, A^1.2 normalised. Population is the 2020 estimate for every season, so early maps show today's people with that era's teams. 41 short-lived 1920s clubs have no known home ground and are left out. Checks (not inputs): Vivid Seats' 2025 ticket-sales map has the Cowboys leading the most counties and the Chiefs second, Arizona all Cardinals and Massachusetts and Rhode Island all Patriots; the model (2025) has the Chiefs first (579 counties) and the Cowboys second (344), and agrees on Arizona, Massachusetts and Rhode Island. The model under-rates national brands far from home (the Cowboys, Steelers and Packers have more fans in distant states than distance allows).
 
 **Head coaches.** A season with a coaching change is split by the record or game span the article gives ("(4–5)", "(First 15 games)"); from 1999 nflverse's per-game coaches set the split. Where an article names several coaches with no split (common in the 1920s–40s, when teams had co-coaches), each is credited with the whole season. 47 team-seasons have no coach found, nearly all 1920 non-league opponents. Logos show only for seasons played under today's nickname (no Titans logo on the Houston Oilers).
 
@@ -84,13 +93,13 @@ python -I scripts/build_rivalry.py . raw                                  # riva
 
 Features of the college site still to build for the NFL:
 
-1. **Fanbase**: Wikipedia page views and openly licensed survey data only.
-2. **Team twins**: the most similar team-seasons from other eras, as on the college site.
-3. Retro playoffs and what-ifs (for example, a 14-team field in every season).
-4. College head coaches in the tree (the college site's coach data could link the two trees).
-5. Stadiums: game-by-game venues for split seasons and neutral and international games (nflverse names each game's stadium from 1999), altitude and weather effects.
-6. Rivalries: Know Rivalry's other survey measures (the rivalry's ingredients, fans' prejudice and discrimination) from each rivalry's page.
-7. Schedules: rest and travel (nflverse has each team's days of rest from 1999), and the remaining schedule of the current season.
-8. Draft: career value of each pick (games started, Pro Bowls, All-Pro) from openly licensed data, and draft-day trades.
+1. **Team twins**: the most similar team-seasons from other eras, as on the college site.
+2. Retro playoffs and what-ifs (for example, a 14-team field in every season).
+3. College head coaches in the tree (the college site's coach data could link the two trees).
+4. Stadiums: game-by-game venues for split seasons and neutral and international games (nflverse names each game's stadium from 1999), altitude and weather effects.
+5. Rivalries: Know Rivalry's other survey measures (the rivalry's ingredients, fans' prejudice and discrimination) from each rivalry's page.
+6. Schedules: rest and travel (nflverse has each team's days of rest from 1999), and the remaining schedule of the current season.
+7. Draft: career value of each pick (games started, Pro Bowls, All-Pro) from openly licensed data, and draft-day trades.
+8. Fanbase: population by census year for older seasons (so a 1960 map uses 1960's people), and an openly licensed fan survey to calibrate against, if one appears.
 
 Not affiliated with the NFL.
