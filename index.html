@@ -110,13 +110,13 @@ footer{color:var(--mute);font-size:13px}
 @media(max-width:760px){.pick,.teams,.grid2{grid-template-columns:minmax(0,1fr)}.vs{padding:0;text-align:center}.tm.b{grid-template-columns:minmax(0,1fr) auto;text-align:left}.tm.b .sc{order:0}.facts,.facts.six{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.efig{height:320px}}
 </style>
 <script>/* bump DATA_V whenever a .json data file changes, so browsers fetch the new copy */
-const DATA_V='20261210y';</script>
+const DATA_V='20261214a';</script>
 </head>
 <body>
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1 id="h1">Any team, any season, one field</h1>
 <p class="lede" id="lede">Pick two NFL team-seasons from 1920 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1920, AFL and AAFC included.</p>
-<nav class="tabs" aria-label="Views"><a href="#sim">Head to head</a><a href="#elo">Elo by team</a><a href="#team">Team history</a><a href="#season">Season</a><a href="#coach">Coaches</a><a href="#tree">Coaching tree</a><a href="#draft">Draft</a><a href="#stadiums">Stadiums</a><a href="#rivalries">Rivalries</a><a href="#schedules">Schedules</a><a href="#fanbase">Fanbase</a><a href="#ratings">TV ratings</a><a href="#playoffs">Playoffs &amp; Super Bowl</a><a href="#upsets">Upsets</a></nav>
+<nav class="tabs" aria-label="Views"><a href="#sim">Head to head</a><a href="#elo">Elo by team</a><a href="#team">Team history</a><a href="#season">Season</a><a href="#coach">Coaches</a><a href="#tree">Coaching tree</a><a href="#draft">Draft</a><a href="#stadiums">Stadiums</a><a href="#rivalries">Rivalries</a><a href="#schedules">Schedules</a><a href="#fanbase">Fanbase</a><a href="#ratings">TV ratings</a><a href="#playoffs">Playoffs &amp; Super Bowl</a><a href="#upsets">Upsets</a><a href="#scorigami">Scorigami</a></nav>
 </div></header>
 
 <main class="band" style="padding-top:0" id="vSim"><div class="wrap">
@@ -369,6 +369,24 @@ const DATA_V='20261210y';</script>
 <div class="card" style="margin-top:20px"><h2>Upsets by season</h2><p class="note" style="margin:0 0 8px">Share of games won by the Elo underdog, and how many games the favourite was expected to win. Ties count as half.</p><div class="fig" style="min-height:240px"><svg id="usvg" role="img" aria-label="Upset rate by season"></svg><div class="tip" id="utip" hidden></div></div></div>
 </div></main>
 
+<main class="band" style="padding-top:0" id="vSg" hidden><div class="wrap">
+<div class="ectl">
+  <div class="grow"><label for="sgTeam">Team</label><select id="sgTeam"><option value="">Whole league</option></select></div>
+  <div class="sm"><label for="sgFrom">From</label><select id="sgFrom"></select></div>
+  <div class="sm"><label for="sgTo">To</label><select id="sgTo"></select></div>
+  <label class="pchk"><input type="checkbox" id="sgPO"> Playoffs only</label>
+</div>
+<section class="board" style="margin-top:16px"><div class="thead" id="sgHead"></div><div class="facts six" id="sgFacts"></div></section>
+<div class="card" style="margin-top:20px"><h2 id="sgH2">Every final score</h2><p class="note" style="margin:0 0 8px" id="sgNote"></p>
+<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:6px" id="sgKey"></div>
+<div class="fig" id="sgFig" style="min-height:420px"><svg id="sgSvg" role="img" aria-label="Grid of final scores"></svg><div class="tip" id="sgTip" hidden></div></div></div>
+<div class="grid2">
+<div class="card"><h2 id="sgCellH">Pick a score</h2><p class="note" style="margin:0 0 8px" id="sgCellN">Tap a square on the grid for every game that ended that way.</p><div class="scroll" style="max-height:460px"><table class="click" id="sgCell"></table></div></div>
+<div class="card"><h2 id="sgNewH">Latest scorigamis</h2><p class="note" style="margin:0 0 8px" id="sgNewN"></p><div class="scroll" style="max-height:460px"><table class="click" id="sgNew"></table></div></div>
+</div>
+<div class="card" style="margin-top:20px"><h2>New scores by season</h2><p class="note" style="margin:0 0 8px" id="sgYrN"></p><div class="fig" style="min-height:220px"><svg id="sgYr" role="img" aria-label="New final scores each season"></svg><div class="tip" id="sgYrTip" hidden></div></div></div>
+</div></main>
+
 <footer class="band"><div class="wrap">
 <p>Game results: 1920–2022 from FiveThirtyEight's <a href="https://github.com/fivethirtyeight/data/tree/master/nfl-elo">NFL Elo data</a> (CC BY 4.0), 2023 on from <a href="https://github.com/nflverse/nflverse-data">nflverse</a>'s schedules (CC BY 4.0). Team names by season, head coaches and coaching careers from Wikipedia (CC BY-SA). Draft picks from Wikipedia's yearly draft articles (CC BY-SA). Stadiums from Wikipedia (CC BY-SA). Rivalry points from Know Rivalry (CC BY-SA). TV audiences: Nielsen figures as quoted in Wikipedia’s articles (CC BY-SA). Base maps: U.S. Census via us-atlas; county population: U.S. Census Bureau. Team logos are trademarks of their teams, shown for identification. Elo, points ratings and simulations computed for this page. Not affiliated with the NFL. A companion to the <a href="https://zachzc3.github.io/cfb-cross-era-sim/">Cross-Era College Football Simulator</a>.</p>
 </div></footer>
@@ -410,8 +428,8 @@ function setSeg(id,v){for(const x of $(id).children)x.setAttribute('aria-pressed
 function rangeOptions(a,b,from,to){const ys=[];for(let y=M.firstSeason;y<=M.lastSeason;y++)ys.push(y);for(const s of [a,b])s.innerHTML=ys.map(y=>`<option>${y}</option>`).join('');a.value=from;b.value=to}
 
 /* ---------------- routing ---------------- */
-const VIEWS={sim:'vSim',elo:'vElo',team:'vTeam',season:'vSeason',coach:'vCoach',tree:'vTree',draft:'vDraft',stadiums:'vStad',rivalries:'vRiv',schedules:'vSch',fanbase:'vFan',ratings:'vRat',playoffs:'vPO',upsets:'vUp'};
-const H1={sim:'Any team, any season, one field',elo:'Elo by team, every game since 1920',team:'Team history',season:'One season, game by game',coach:'Head coaches',tree:'The coaching tree',draft:'The draft',stadiums:'Stadiums and home field',rivalries:'Rivalries',schedules:'Strength of schedule',fanbase:'Where the fans are',ratings:'TV ratings and viewership',playoffs:'Playoffs & Super Bowl',upsets:'Biggest upsets'};
+const VIEWS={sim:'vSim',elo:'vElo',team:'vTeam',season:'vSeason',coach:'vCoach',tree:'vTree',draft:'vDraft',stadiums:'vStad',rivalries:'vRiv',schedules:'vSch',fanbase:'vFan',ratings:'vRat',playoffs:'vPO',upsets:'vUp',scorigami:'vSg'};
+const H1={sim:'Any team, any season, one field',elo:'Elo by team, every game since 1920',team:'Team history',season:'One season, game by game',coach:'Head coaches',tree:'The coaching tree',draft:'The draft',stadiums:'Stadiums and home field',rivalries:'Rivalries',schedules:'Strength of schedule',fanbase:'Where the fans are',ratings:'TV ratings and viewership',playoffs:'Playoffs & Super Bowl',upsets:'Biggest upsets',scorigami:'Scorigami'};
 const LEDE={sim:'Pick two NFL team-seasons from 1920 to 2026 and play the game 10,000 times. Ratings are built from every game score since 1920, AFL and AAFC included.',
 elo:'Up to three franchises, game by game, from their first season to the latest one.',
 team:'Every season a franchise has played, under every name it has had.',
@@ -425,21 +443,22 @@ fanbase:'A model of every team’s fans, county by county, in any season since 1
 schedules:'How hard every team’s schedule was, from its opponents’ Elo ratings going into each game: by season, by team, the hardest and easiest since 1920, and the toughest roads to a title.',
 ratings:'How many Americans watch: every Super Bowl’s audience, rating and ad price since 1967, the prime-time windows since 2002, and which matchups drew more than their era.',
 playoffs:'Every league champion since 1920, every Super Bowl, and how each franchise has done in January.',
-upsets:'The games Elo was surest about, and got wrong.'};
+upsets:'The games Elo was surest about, and got wrong.',
+scorigami:'Every final score in NFL history since 1920, AFL and AAFC included: which have happened, how often, and which never have. A game that ends in a score never seen before is a scorigami. Pick a team for the scores it has played in, and its own scorigamis.'};
 function route(){
   const parts=location.hash.slice(1).split('/');let v=parts[0]||'sim';if(!VIEWS[v])v='sim';
   for(const [k,id] of Object.entries(VIEWS))$(id).hidden=k!==v;
   for(const a of document.querySelectorAll('.tabs a'))a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   $('h1').textContent=H1[v];$('lede').textContent=LEDE[v];
-  ({sim:routeSim,elo:routeElo,team:routeTeam,season:routeSeason,coach:routeCoach,tree:routeTree,draft:routeDraft,stadiums:routeStad,rivalries:routeRiv,schedules:routeSch,fanbase:routeFan,ratings:routeRat,playoffs:drawPO,upsets:drawUp})[v](parts.slice(1));
+  ({sim:routeSim,elo:routeElo,team:routeTeam,season:routeSeason,coach:routeCoach,tree:routeTree,draft:routeDraft,stadiums:routeStad,rivalries:routeRiv,schedules:routeSch,fanbase:routeFan,ratings:routeRat,playoffs:drawPO,upsets:drawUp,scorigami:routeSg})[v](parts.slice(1));
 }
 function go(h){if(location.hash==='#'+h)route();else location.hash=h}
 function init(){
   $('mK').textContent=`K = ${M.K} and ${M.HFA} Elo of home field`;$('mPer').textContent=M.perElo.toFixed(3);$('mSd').textContent=M.sd.toFixed(1);
   $('thru').textContent=`Data runs through games of ${new Date(M.lastDate+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}.`;
-  setupSim();setupElo();setupTeam();setupSeason();setupCoach();setupTree();setupDraft();setupStad();setupRiv();setupSch();setupFan();setupRat();setupPO();setupUp();
+  setupSim();setupElo();setupTeam();setupSeason();setupCoach();setupTree();setupDraft();setupStad();setupRiv();setupSch();setupFan();setupRat();setupPO();setupUp();setupSg();
   addEventListener('hashchange',route);route();
-  addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{if(!$('vElo').hidden)drawElo();if(!$('vSim').hidden&&lastSim)drawHist(lastSim);if(!$('vUp').hidden)drawUpChart()},150)});
+  addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{if(!$('vElo').hidden)drawElo();if(!$('vSim').hidden&&lastSim)drawHist(lastSim);if(!$('vUp').hidden)drawUpChart();if(!$('vSg').hidden)drawSg()},150)});
 }
 
 /* ---------------- head to head ---------------- */
@@ -815,6 +834,94 @@ function drawUpChart(){
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
   svg.onmousemove=e=>{const bb=svg.getBoundingClientRect(),mx=e.clientX-bb.left;const y=ys.reduce((m,v)=>Math.abs(X(v)-mx)<Math.abs(X(m)-mx)?v:m);const o=by[y],tip=$('utip');tip.hidden=false;tip.innerHTML=`<b>${y}</b>: underdogs won ${(o.u/o.n*100).toFixed(1)}% of ${o.n} games; Elo expected ${((1-o.e/o.n)*100).toFixed(1)}%`;tip.style.left=Math.min(X(y)+10,bb.width-290)+'px';tip.style.top='10px'};
   svg.onmouseleave=()=>$('utip').hidden=true;
+}
+
+/* ---------------- scorigami ---------------- */
+// Whole league: winner's score down, loser's across (a tie sits on the diagonal). One team: its score down, the opponent's across.
+let sgSel=null,sgData=null;
+const PON={w:'Wild card',d:'Divisional',c:'Title game',s:'Super Bowl'};
+function setupSg(){
+  teamOptions($('sgTeam'));rangeOptions($('sgFrom'),$('sgTo'),M.firstSeason,M.lastSeason);
+  $('sgTeam').onchange=()=>go('scorigami'+($('sgTeam').value?'/'+$('sgTeam').value:''));
+  for(const id of ['sgFrom','sgTo','sgPO'])$(id).onchange=()=>{sgSel=null;drawSg()};
+  const open=k=>{const [id,y]=k.split('|');go(`season/${id}/${y}`)};
+  $('sgCell').onclick=e=>{const tr=e.target.closest('tr[data-k]');if(tr)open(tr.dataset.k)};
+  $('sgNew').onclick=e=>{const tr=e.target.closest('tr[data-k]');if(tr)open(tr.dataset.k)};
+}
+function routeSg(p){const t=p[0]&&TM[p[0]]?p[0]:'';$('sgTeam').value=t;sgSel=null;drawSg()}
+function sgGames(){
+  const f=+$('sgFrom').value,t=+$('sgTo').value,tm=$('sgTeam').value,po=$('sgPO').checked,out=[];
+  for(const g of G){if(po&&!g[7])continue;if(tm&&g[2]!==tm&&g[3]!==tm)continue;
+    let a,b;if(tm){const h=g[2]===tm;a=h?g[4]:g[5];b=h?g[5]:g[4]}else{a=Math.max(g[4],g[5]);b=Math.min(g[4],g[5])}
+    out.push({g,a,b,in:g[0]>=f&&g[0]<=t})}
+  return out}
+function drawSg(){
+  const tm=$('sgTeam').value,f=+$('sgFrom').value,t=+$('sgTo').value,po=$('sgPO').checked,all=sgGames();
+  // first time each score happened (over all seasons, so a scorigami is new to history, not just to the range shown)
+  const cell={};let mA=0,mB=0;
+  for(const x of all){const k=x.a+'-'+x.b;const c=cell[k]=cell[k]||{n:0,first:x,last:x,list:[]};if(x.in){c.n++;c.list.push(x)}c.last=x;mA=Math.max(mA,x.a);mB=Math.max(mB,x.b)}
+  for(const k in cell)if(!cell[k].n)delete cell[k].list;
+  const inr=all.filter(x=>x.in),seen=Object.values(cell).filter(c=>c.n),firsts=Object.values(cell).filter(c=>c.first.in);
+  sgData={cell,mA,mB,tm};
+  const who=tm?TM[tm].nm:'The NFL';
+  $('sgHead').innerHTML=`${tm?lg(tm)+' ':''}${esc(who)} scorigami<small>${f}–${t}${po?', playoffs only':''} · ${inr.length.toLocaleString()} games</small>`;
+  const cnt=Object.values(cell).filter(c=>c.n);const top=cnt.sort((p,q)=>q.n-p.n)[0];
+  const last=firsts.sort((p,q)=>q.first.g[1].localeCompare(p.first.g[1]))[0];
+  const ones=seen.filter(c=>c.n===1).length,hi=inr.reduce((m,x)=>!m||x.a+x.b>m.a+m.b?x:m,null);
+  $('sgFacts').innerHTML=[[seen.length.toLocaleString(),'Different final scores'],[firsts.length.toLocaleString(),'Scorigamis in these seasons'],[ones.toLocaleString(),'Scores seen only once'],
+    [top?`${top.first.a}–${top.first.b}`:'–',top?`Most common (${top.n} games)`:'Most common'],[last?`${last.first.a}–${last.first.b}`:'–',last?'Latest scorigami, '+last.first.g[0]:'Latest scorigami'],
+    [hi?`${hi.a}–${hi.b}`:'–',hi?`Most combined points, ${hi.g[0]}`:'Most combined points']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+  $('sgH2').textContent=tm?`Every score the ${nick(TM[tm].nm)} have played to`:'Every final score';
+  $('sgNote').textContent=tm?`Down: the ${TM[tm].nm}' points; across: their opponent's. Left of the diagonal are wins, right of it losses, on it ties. A filled square has happened in the seasons shown; an outlined one happened only outside them; an empty one never has. Hover a square for its games, tap it for the list.`
+    :`Down: the winner's points; across: the loser's (ties on the diagonal). A filled square has happened in the seasons shown, darker the more often; an outlined one happened only outside them; an empty one never has. Hover a square for its games, tap it for the list.`;
+  $('sgKey').innerHTML=[['var(--acc)','Happened'],['none','Only outside these seasons'],['','Never']].map(([c,l],i)=>`<span><i style="display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:5px;border:1px solid var(--line);${i===0?'background:var(--acc)':i===1?'border-color:var(--acc)':''}"></i>${l}</span>`).join('');
+  drawSgGrid();
+  // latest scorigamis
+  const fl=firsts.sort((p,q)=>q.first.g[1].localeCompare(p.first.g[1])).slice(0,100);
+  $('sgNewH').textContent=tm?`The ${nick(TM[tm].nm)}' scorigamis`:'Latest scorigamis';
+  $('sgNewN').textContent=`${firsts.length.toLocaleString()} games${tm?' ended in a score the '+TM[tm].nm+' had never played to before':' ended in a score never seen before'}, ${f}–${t}; the latest 100, newest first. ${tm?'':'Whether a score was new counts every season since 1920, playoffs too.'}`;
+  $('sgNew').innerHTML=`<thead><tr><th>Date</th><th class="l">Game</th><th>Score</th></tr></thead><tbody>${fl.map(c=>sgRow(c.first)).join('')}</tbody>`;
+  if(sgSel&&cell[sgSel])sgPick(sgSel);else{$('sgCellH').textContent='Pick a score';$('sgCellN').textContent='Tap a square on the grid for every game that ended that way.';$('sgCell').innerHTML=''}
+  drawSgYears(all.filter(x=>x.in));
+}
+function sgRow(x){const g=x.g,hw=g[4]>=g[5],w=hw?g[2]:g[3],l=hw?g[3]:g[2];
+  return`<tr data-k="${w}|${g[0]}"><td>${g[1]}</td><td class="l">${g[7]?'<b>'+PON[g[7]]+':</b> ':''}${lg(w,g[0])}${esc(tname(w,g[0]))} ${g[4]===g[5]?'tie':(hw||g[6]?'vs':'at')} ${lg(l,g[0])}${esc(tname(l,g[0]))}</td><td>${Math.max(g[4],g[5])}–${Math.min(g[4],g[5])}</td></tr>`}
+function sgPick(k){const c=sgData.cell[k];if(!c)return;sgSel=k;const [a,b]=k.split('-');const tm=sgData.tm;
+  $('sgCellH').textContent=tm?`${nick(TM[tm].nm)} ${a}, opponent ${b}`:`${a}–${b}`;
+  $('sgCellN').textContent=c.n?`${c.n} game${c.n>1?'s':''} in the seasons shown, newest first; the first ever was ${c.first.g[1]}.${c.list.length>200?' The latest 200 shown.':''}`:`Never in the seasons shown; the first was ${c.first.g[1]}.`;
+  $('sgCell').innerHTML=`<thead><tr><th>Date</th><th class="l">Game</th><th>Score</th></tr></thead><tbody>${(c.list||[]).slice().reverse().slice(0,200).map(sgRow).join('')}</tbody>`;
+  drawSgGrid()}
+function drawSgGrid(){
+  const {cell,mA,mB,tm}=sgData,svg=$('sgSvg'),W=svg.clientWidth||900;
+  const nA=Math.max(mA,tm?mB:mA)+1,nB=(tm?Math.max(mA,mB):mB)+1,pad={l:30,t:22,r:4,b:4},sz=Math.max(4,Math.min(13,Math.floor((W-pad.l-pad.r)/nB))),H=pad.t+pad.b+nA*sz;
+  $('sgFig').style.minHeight=H+'px';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const mx=Math.max(1,...Object.values(cell).map(c=>c.n));let s='<g class="axis">';
+  for(let b=0;b<nB;b+=5)s+=`<text x="${pad.l+b*sz+sz/2}" y="${pad.t-7}" text-anchor="middle">${b}</text>`;
+  for(let a=0;a<nA;a+=5)s+=`<text x="${pad.l-5}" y="${pad.t+a*sz+sz/2+4}" text-anchor="end">${a}</text>`;s+='</g>';
+  for(let a=0;a<nA;a++)for(let b=0;b<nB;b++){if(!tm&&b>a)continue;const c=cell[a+'-'+b],x=pad.l+b*sz,y=pad.t+a*sz;
+    if(c&&c.n)s+=`<rect x="${x+.5}" y="${y+.5}" width="${sz-1}" height="${sz-1}" fill="var(--acc)" fill-opacity="${(.25+.75*Math.log(1+c.n)/Math.log(1+mx)).toFixed(2)}"${sgSel===a+'-'+b?' stroke="var(--ink)" stroke-width="2"':''}/>`;
+    else if(c)s+=`<rect x="${x+1}" y="${y+1}" width="${sz-2}" height="${sz-2}" fill="none" stroke="var(--acc)" stroke-opacity=".7"/>`;
+    else if(sz>=6)s+=`<rect x="${x+.5}" y="${y+.5}" width="${sz-1}" height="${sz-1}" fill="var(--line)" fill-opacity=".35"/>`}
+  if(tm)s+=`<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l+Math.min(nA,nB)*sz}" y2="${pad.t+Math.min(nA,nB)*sz}" stroke="var(--mute)" stroke-dasharray="3 3"/>`;
+  svg.innerHTML=s;const at=e=>{const bb=svg.getBoundingClientRect(),sc=W/bb.width,x=(e.clientX-bb.left)*sc,y=(e.clientY-bb.top)*sc;const b=Math.floor((x-pad.l)/sz),a=Math.floor((y-pad.t)/sz);if(a<0||b<0||a>=nA||b>=nB||(!tm&&b>a))return null;return{a,b,x,y,bb,sc}};
+  svg.onmousemove=e=>{const p=at(e),tip=$('sgTip');if(!p){tip.hidden=true;return}const c=cell[p.a+'-'+p.b],lbl=tm?`${nick(TM[tm].nm)} ${p.a}, opponent ${p.b}`:`${p.a}–${p.b}`;
+    tip.innerHTML=`<b>${lbl}</b><br>${c?(c.n?`${c.n} game${c.n>1?'s':''}`:'Not in these seasons')+`<br>First: ${c.first.g[1]}, ${esc(tname(c.first.g[2],c.first.g[0]))} v ${esc(tname(c.first.g[3],c.first.g[0]))}`+(c.n>1?`<br>Last: ${c.last.g[1]}`:''):'Never happened: a scorigami waiting'}`;
+    tip.hidden=false;tip.style.left=Math.min(p.x/p.sc+12,p.bb.width-290)+'px';tip.style.top=(p.y/p.sc+12)+'px'};
+  svg.onmouseleave=()=>$('sgTip').hidden=true;
+  svg.onclick=e=>{const p=at(e);if(p&&cell[p.a+'-'+p.b])sgPick(p.a+'-'+p.b)};
+}
+function drawSgYears(inr){
+  const seen=new Set(),by={};for(const x of sgGames()){const k=x.a+'-'+x.b,o=by[x.g[0]]=by[x.g[0]]||{n:0,s:0};if(!seen.has(k)){seen.add(k);if(x.in)o.s++}if(x.in)o.n++}
+  const ys=Object.keys(by).map(Number).filter(y=>by[y].n),svg=$('sgYr'),W=svg.clientWidth||900,H=220,pad={l:34,r:8,t:10,b:24};
+  if(!ys.length){svg.innerHTML='';return}const y0=ys[0],y1=Math.max(ys.at(-1),y0+1),mx=Math.max(...ys.map(y=>by[y].s),1);
+  const bw=(W-pad.l-pad.r)/(y1-y0+1),X=y=>pad.l+(y-y0)*bw,Y=v=>pad.t+(1-v/mx)*(H-pad.t-pad.b);
+  let s='<g class="axis grid">';const st=mx>20?10:mx>8?5:mx>4?2:1;for(let v=0;v<=mx;v+=st)s+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pad.l-5}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  const dt=y1-y0>60?20:10;for(let y=Math.ceil(y0/dt)*dt;y<=y1;y+=dt)s+=`<text x="${X(y)+bw/2}" y="${H-6}" text-anchor="middle">${y}</text>`;s+='</g>';
+  for(const y of ys)s+=`<rect x="${X(y)+.5}" y="${Y(by[y].s)}" width="${Math.max(1,bw-1)}" height="${H-pad.b-Y(by[y].s)}" fill="var(--acc)"/>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
+  $('sgYrN').textContent=`How many games each season ended in a score never seen before${$('sgTeam').value?' in the '+TM[$('sgTeam').value].nm+'’s games':''}. Early seasons find new scores easily; by now most common ones are taken.`;
+  svg.onmousemove=e=>{const bb=svg.getBoundingClientRect(),sc=W/bb.width,mx2=(e.clientX-bb.left)*sc;const y=Math.min(y1,Math.max(y0,y0+Math.floor((mx2-pad.l)/bw)));const o=by[y];const tip=$('sgYrTip');if(!o){tip.hidden=true;return}tip.hidden=false;tip.innerHTML=`<b>${y}</b>: ${o.s} scorigami${o.s===1?'':'s'} in ${o.n} games`;tip.style.left=Math.min((X(y)+bw)/sc+8,bb.width-240)+'px';tip.style.top='10px'};
+  svg.onmouseleave=()=>$('sgYrTip').hidden=true;
 }
 
 /* ---------------- coaches ---------------- */
