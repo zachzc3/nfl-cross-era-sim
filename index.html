@@ -106,6 +106,11 @@ footer{color:var(--mute);font-size:13px}
 .yl line{stroke:var(--line)}.yl text{fill:var(--mute);font:600 13px "Barlow Condensed"}
 .clist{display:flex;flex-wrap:wrap;gap:6px}.clist a{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:16px;padding:2px 10px;text-decoration:none;color:var(--ink);font-size:14px;background:var(--card)}.clist a:hover{border-color:var(--acc)}
 .clist small{color:var(--mute)}
+#sgZ{width:max-content;margin:0 0 8px}#sgZ button{min-height:44px}#sgZ[hidden]{display:none}
+#sgBox{overflow:auto;overscroll-behavior-x:contain;touch-action:manipulation;height:min(390px,58vh);height:min(390px,58svh);border:1px solid var(--line);border-radius:6px}
+#sgPad{display:grid}#sgPad svg{display:block;background:var(--card)}#sgPad text{font:600 12px Barlow;text-anchor:middle}#sgPad .ax{fill:var(--mute)}
+#sgTopAx,#sgCorner{position:sticky;top:0;z-index:1}#sgLeftAx,#sgCorner{position:sticky;left:0;z-index:1}#sgCorner{z-index:2;background:var(--card)}
+#sgSay{margin:8px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:6px;font-size:15px;line-height:1.45}#sgSay b{font-size:17px}#sgSay button{display:block;margin-top:8px}
 @media(max-width:760px){.tm.b .tid{flex-direction:row}}
 @media(max-width:760px){.pick,.teams,.grid2{grid-template-columns:minmax(0,1fr)}.vs{padding:0;text-align:center}.tm.b{grid-template-columns:minmax(0,1fr) auto;text-align:left}.tm.b .sc{order:0}.facts,.facts.six{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.efig{height:320px}}
 </style>
@@ -379,7 +384,11 @@ const DATA_V='20261214a';</script>
 <section class="board" style="margin-top:16px"><div class="thead" id="sgHead"></div><div class="facts six" id="sgFacts"></div></section>
 <div class="card" style="margin-top:20px"><h2 id="sgH2">Every final score</h2><p class="note" style="margin:0 0 8px" id="sgNote"></p>
 <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:6px" id="sgKey"></div>
-<div class="fig" id="sgFig" style="min-height:420px"><svg id="sgSvg" role="img" aria-label="Grid of final scores"></svg><div class="tip" id="sgTip" hidden></div></div></div>
+<div class="seg" id="sgZ" role="group" aria-label="Grid size" hidden><button data-v="1">Zoomed in</button><button data-v="0">Whole grid</button></div>
+<div class="fig" id="sgFig" style="min-height:420px"><svg id="sgSvg" role="img" aria-label="Grid of final scores"></svg><div class="tip" id="sgTip" hidden></div></div>
+<div id="sgZoom" hidden><p class="note" id="sgAxN" style="margin:0 0 6px"></p>
+<div id="sgBox" tabindex="0" role="region" aria-label="Score grid, scrolls both ways"><div id="sgPad"><div id="sgCorner"></div><svg id="sgTopAx" aria-hidden="true"></svg><svg id="sgLeftAx" aria-hidden="true"></svg><svg id="sgBig" role="img" aria-label="Grid of final scores"></svg></div></div>
+<div id="sgSay" aria-live="polite"></div></div></div>
 <div class="grid2">
 <div class="card"><h2 id="sgCellH">Pick a score</h2><p class="note" style="margin:0 0 8px" id="sgCellN">Tap a square on the grid for every game that ended that way.</p><div class="scroll" style="max-height:460px"><table class="click" id="sgCell"></table></div></div>
 <div class="card"><h2 id="sgNewH">Latest scorigamis</h2><p class="note" style="margin:0 0 8px" id="sgNewN"></p><div class="scroll" style="max-height:460px"><table class="click" id="sgNew"></table></div></div>
@@ -839,6 +848,9 @@ function drawUpChart(){
 /* ---------------- scorigami ---------------- */
 // Whole league: winner's score down, loser's across (a tie sits on the diagonal). One team: its score down, the opponent's across.
 let sgSel=null,sgData=null;
+// Where squares come out too small to hit (a phone, or a finger on a tablet), the grid opens zoomed in: SG_CELL-pixel squares in a
+// box that scrolls (#sgZoom), its axes pinned. sgAt is the score in the middle of that box, sgFor the grid it belongs to.
+const SG_CELL=30;let sgZoomed=true,sgAt=null,sgFor=null;
 const PON={w:'Wild card',d:'Divisional',c:'Title game',s:'Super Bowl'};
 function setupSg(){
   teamOptions($('sgTeam'));rangeOptions($('sgFrom'),$('sgTo'),M.firstSeason,M.lastSeason);
@@ -847,6 +859,12 @@ function setupSg(){
   const open=k=>{const [id,y]=k.split('|');go(`season/${id}/${y}`)};
   $('sgCell').onclick=e=>{const tr=e.target.closest('tr[data-k]');if(tr)open(tr.dataset.k)};
   $('sgNew').onclick=e=>{const tr=e.target.closest('tr[data-k]');if(tr)open(tr.dataset.k)};
+  $('sgZ').onclick=e=>{const b=e.target.closest('button[data-v]');if(b){sgZoomed=b.dataset.v==='1';drawSgGrid()}};
+  const see=()=>{const x=$('sgBox');if(x.clientWidth)sgAt=[(x.scrollTop+(x.clientHeight-SG_CELL)/2)/SG_CELL,(x.scrollLeft+(x.clientWidth-SG_CELL)/2)/SG_CELL]};$('sgBox').addEventListener('scroll',see,{passive:true});
+  $('sgBig').onclick=e=>{const bb=$('sgBig').getBoundingClientRect(),b=Math.floor((e.clientX-bb.left)/SG_CELL),a=Math.floor((e.clientY-bb.top)/SG_CELL);
+    if(a<0||b<0||!sgData.tm&&b>a)return;see();const k=a+'-'+b;if(sgData.cell[k])sgPick(k);else{sgSel=k;sgNoPick(sgLbl(a,b),'Never happened: the next game to end this way is a scorigami.');drawSgGrid()}
+    $('sgSay').scrollIntoView({block:'nearest',behavior:'smooth'})};
+  $('sgSay').onclick=e=>{if(e.target.closest('button'))$('sgCellH').scrollIntoView({block:'start',behavior:'smooth'})};
 }
 function routeSg(p){const t=p[0]&&TM[p[0]]?p[0]:'';$('sgTeam').value=t;sgSel=null;drawSg()}
 function sgGames(){
@@ -872,8 +890,8 @@ function drawSg(){
     [top?`${top.first.a}–${top.first.b}`:'–',top?`Most common (${top.n} games)`:'Most common'],[last?`${last.first.a}–${last.first.b}`:'–',last?'Latest scorigami, '+last.first.g[0]:'Latest scorigami'],
     [hi?`${hi.a}–${hi.b}`:'–',hi?`Most combined points, ${hi.g[0]}`:'Most combined points']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
   $('sgH2').textContent=tm?`Every score the ${nick(TM[tm].nm)} have played to`:'Every final score';
-  $('sgNote').textContent=tm?`Down: the ${TM[tm].nm}' points; across: their opponent's. Left of the diagonal are wins, right of it losses, on it ties. A filled square has happened in the seasons shown; an outlined one happened only outside them; an empty one never has. Hover a square for its games, tap it for the list.`
-    :`Down: the winner's points; across: the loser's (ties on the diagonal). A filled square has happened in the seasons shown, darker the more often; an outlined one happened only outside them; an empty one never has. Hover a square for its games, tap it for the list.`;
+  $('sgNote').textContent=tm?`Down: the ${TM[tm].nm}' points; across: their opponent's. Left of the diagonal are wins, right of it losses, on it ties. A filled square has happened in the seasons shown; an outlined one happened only outside them; an empty one never has.`
+    :`Down: the winner's points; across: the loser's (ties on the diagonal). A filled square has happened in the seasons shown, darker the more often; an outlined one happened only outside them; an empty one never has.`;sgData.note=$('sgNote').textContent;
   $('sgKey').innerHTML=[['var(--acc)','Happened'],['none','Only outside these seasons'],['','Never']].map(([c,l],i)=>`<span><i style="display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:5px;border:1px solid var(--line);${i===0?'background:var(--acc)':i===1?'border-color:var(--acc)':''}"></i>${l}</span>`).join('');
   drawSgGrid();
   // latest scorigamis
@@ -881,19 +899,27 @@ function drawSg(){
   $('sgNewH').textContent=tm?`The ${nick(TM[tm].nm)}' scorigamis`:'Latest scorigamis';
   $('sgNewN').textContent=`${firsts.length.toLocaleString()} games${tm?' ended in a score the '+TM[tm].nm+' had never played to before':' ended in a score never seen before'}, ${f}–${t}; the latest 100, newest first. ${tm?'':'Whether a score was new counts every season since 1920, playoffs too.'}`;
   $('sgNew').innerHTML=`<thead><tr><th>Date</th><th class="l">Game</th><th>Score</th></tr></thead><tbody>${fl.map(c=>sgRow(c.first)).join('')}</tbody>`;
-  if(sgSel&&cell[sgSel])sgPick(sgSel);else{$('sgCellH').textContent='Pick a score';$('sgCellN').textContent='Tap a square on the grid for every game that ended that way.';$('sgCell').innerHTML=''}
+  if(sgSel&&cell[sgSel])sgPick(sgSel);else if(!sgSel)sgNoPick('Pick a score','Tap a square on the grid for every game that ended that way.');
   drawSgYears(all.filter(x=>x.in));
 }
 function sgRow(x){const g=x.g,hw=g[4]>=g[5],w=hw?g[2]:g[3],l=hw?g[3]:g[2];
   return`<tr data-k="${w}|${g[0]}"><td>${g[1]}</td><td class="l">${g[7]?'<b>'+PON[g[7]]+':</b> ':''}${lg(w,g[0])}${esc(tname(w,g[0]))} ${g[4]===g[5]?'tie':(hw||g[6]?'vs':'at')} ${lg(l,g[0])}${esc(tname(l,g[0]))}</td><td>${Math.max(g[4],g[5])}–${Math.min(g[4],g[5])}</td></tr>`}
-function sgPick(k){const c=sgData.cell[k];if(!c)return;sgSel=k;const [a,b]=k.split('-');const tm=sgData.tm;
-  $('sgCellH').textContent=tm?`${nick(TM[tm].nm)} ${a}, opponent ${b}`:`${a}–${b}`;
+const sgGridKey=()=>sgData.tm+'|'+$('sgPO').checked;
+const sgLbl=(a,b)=>sgData.tm?`${nick(TM[sgData.tm].nm)} ${a}, opponent ${b}`:`${a}–${b}`;
+function sgNoPick(h,n){$('sgCellH').textContent=h;$('sgCellN').textContent=n;$('sgCell').innerHTML=''}
+function sgPick(k){const c=sgData.cell[k];if(!c)return;sgSel=k;const [a,b]=k.split('-');
+  $('sgCellH').textContent=sgLbl(a,b);
   $('sgCellN').textContent=c.n?`${c.n} game${c.n>1?'s':''} in the seasons shown, newest first; the first ever was ${c.first.g[1]}.${c.list.length>200?' The latest 200 shown.':''}`:`Never in the seasons shown; the first was ${c.first.g[1]}.`;
   $('sgCell').innerHTML=`<thead><tr><th>Date</th><th class="l">Game</th><th>Score</th></tr></thead><tbody>${(c.list||[]).slice().reverse().slice(0,200).map(sgRow).join('')}</tbody>`;
   drawSgGrid()}
 function drawSgGrid(){
-  const {cell,mA,mB,tm}=sgData,svg=$('sgSvg'),W=svg.clientWidth||900;
+  const {cell,mA,mB,tm}=sgData,svg=$('sgSvg'),W=$('sgKey').clientWidth||900;
   const nA=Math.max(mA,tm?mB:mA)+1,nB=(tm?Math.max(mA,mB):mB)+1,pad={l:30,t:22,r:4,b:4},sz=Math.max(4,Math.min(13,Math.floor((W-pad.l-pad.r)/nB))),H=pad.t+pad.b+nA*sz;
+  const small=sz<(matchMedia('(pointer:coarse)').matches?20:6),zoom=small&&sgZoomed;
+  $('sgZ').hidden=!small;for(const b of $('sgZ').children)b.setAttribute('aria-pressed',String((b.dataset.v==='1')===zoom));
+  $('sgFig').hidden=zoom;$('sgZoom').hidden=!zoom;$('sgTip').hidden=true;
+  $('sgNote').textContent=sgData.note+(zoom?' The number in a square is its games. Swipe to move around the grid; tap a square for its first and last game.':small?' Tap the grid to zoom in there.':' Hover a square for its games, tap it for the list.');
+  if(zoom){drawSgBig(nA,nB);return}
   $('sgFig').style.minHeight=H+'px';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const mx=Math.max(1,...Object.values(cell).map(c=>c.n));let s='<g class="axis">';
   for(let b=0;b<nB;b+=5)s+=`<text x="${pad.l+b*sz+sz/2}" y="${pad.t-7}" text-anchor="middle">${b}</text>`;
@@ -904,11 +930,36 @@ function drawSgGrid(){
     else if(sz>=6)s+=`<rect x="${x+.5}" y="${y+.5}" width="${sz-1}" height="${sz-1}" fill="var(--line)" fill-opacity=".35"/>`}
   if(tm)s+=`<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l+Math.min(nA,nB)*sz}" y2="${pad.t+Math.min(nA,nB)*sz}" stroke="var(--mute)" stroke-dasharray="3 3"/>`;
   svg.innerHTML=s;const at=e=>{const bb=svg.getBoundingClientRect(),sc=W/bb.width,x=(e.clientX-bb.left)*sc,y=(e.clientY-bb.top)*sc;const b=Math.floor((x-pad.l)/sz),a=Math.floor((y-pad.t)/sz);if(a<0||b<0||a>=nA||b>=nB||(!tm&&b>a))return null;return{a,b,x,y,bb,sc}};
-  svg.onmousemove=e=>{const p=at(e),tip=$('sgTip');if(!p){tip.hidden=true;return}const c=cell[p.a+'-'+p.b],lbl=tm?`${nick(TM[tm].nm)} ${p.a}, opponent ${p.b}`:`${p.a}–${p.b}`;
+  svg.onmousemove=e=>{const p=at(e),tip=$('sgTip');if(!p){tip.hidden=true;return}const c=cell[p.a+'-'+p.b],lbl=sgLbl(p.a,p.b);
     tip.innerHTML=`<b>${lbl}</b><br>${c?(c.n?`${c.n} game${c.n>1?'s':''}`:'Not in these seasons')+`<br>First: ${c.first.g[1]}, ${esc(tname(c.first.g[2],c.first.g[0]))} v ${esc(tname(c.first.g[3],c.first.g[0]))}`+(c.n>1?`<br>Last: ${c.last.g[1]}`:''):'Never happened: a scorigami waiting'}`;
     tip.hidden=false;tip.style.left=Math.min(p.x/p.sc+12,p.bb.width-290)+'px';tip.style.top=(p.y/p.sc+12)+'px'};
   svg.onmouseleave=()=>$('sgTip').hidden=true;
-  svg.onclick=e=>{const p=at(e);if(p&&cell[p.a+'-'+p.b])sgPick(p.a+'-'+p.b)};
+  svg.onclick=e=>{const p=at(e);if(!p)return;if(small){sgZoomed=true;sgAt=[p.a,p.b];sgFor=sgGridKey();drawSgGrid();return}if(cell[p.a+'-'+p.b])sgPick(p.a+'-'+p.b)};
+}
+function drawSgBig(nA,nB){
+  const {cell,tm}=sgData,z=SG_CELL,L=30,T=26,w=nB*z,h=nA*z,mid=z/2,mx=Math.max(1,...Object.values(cell).map(c=>c.n));
+  const size=(id,W,H)=>{const e=$(id);e.setAttribute('width',W);e.setAttribute('height',H);return e};
+  $('sgPad').style.cssText=`width:${L+w}px;grid-template-columns:${L}px ${w}px;grid-template-rows:${T}px ${h}px`;
+  const ax=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+  size('sgTopAx',w,T).innerHTML=ax(nB,b=>`<text class="ax" x="${b*z+mid}" y="17">${b}</text>`);
+  size('sgLeftAx',L,h).innerHTML=ax(nA,a=>`<text class="ax" x="${L/2}" y="${a*z+mid+4}">${a}</text>`);
+  let s='';
+  for(let a=0;a<nA;a++)for(let b=0;b<nB;b++){if(!tm&&b>a)continue;const c=cell[a+'-'+b],x=b*z,y=a*z,box=`x="${x+1}" y="${y+1}" width="${z-2}" height="${z-2}"`;
+    if(c&&c.n){const o=.25+.75*Math.log(1+c.n)/Math.log(1+mx);   // number colour: whichever of dark and light reads better on that shade
+      s+=`<rect ${box} fill="var(--acc)" fill-opacity="${o.toFixed(2)}"/><text x="${x+mid}" y="${y+mid+4}" fill="${o>=.9?'light-dark(#fff,#16181b)':o>=.6?'#16181b':'var(--ink)'}">${c.n}</text>`}
+    else if(c)s+=`<rect x="${x+1.5}" y="${y+1.5}" width="${z-3}" height="${z-3}" fill="none" stroke="var(--acc)" stroke-opacity=".7"/>`;
+    else s+=`<rect ${box} fill="var(--line)" fill-opacity=".35"/>`}
+  if(tm)s+=`<line x1="0" y1="0" x2="${Math.min(w,h)}" y2="${Math.min(w,h)}" stroke="var(--mute)" stroke-dasharray="3 3" pointer-events="none"/>`;
+  if(sgSel){const [a,b]=sgSel.split('-');s+=`<rect x="${b*z+1.5}" y="${a*z+1.5}" width="${z-3}" height="${z-3}" fill="none" stroke="var(--ink)" stroke-width="3"/>`}
+  size('sgBig',w,h).innerHTML=s;
+  $('sgAxN').textContent=tm?`Down ↓ ${nick(TM[tm].nm)}' points. Across → opponent's points.`:`Down ↓ winner's points. Across → loser's points.`;
+  // a new grid opens on its most common score; otherwise stay where it was
+  const key=sgGridKey();if(sgFor!==key||!sgAt){sgFor=key;const t=Object.values(cell).sort((p,q)=>q.n-p.n)[0];sgAt=t?[t.first.a,t.first.b]:[20,17]}
+  const bx=$('sgBox'),top=sgAt[0]*z-(bx.clientHeight-z)/2,left=sgAt[1]*z-(bx.clientWidth-z)/2;
+  if(Math.abs(bx.scrollTop-top)>1)bx.scrollTop=top;if(Math.abs(bx.scrollLeft-left)>1)bx.scrollLeft=left;
+  const say=$('sgSay');if(!sgSel){say.textContent='Tap a square for its first and last game.';return}
+  const [a,b]=sgSel.split('-'),c=cell[sgSel],gm=x=>{const g=x.g,hw=g[4]>=g[5],i=hw?2:3,j=hw?3:2;return`${g[1]}, ${esc(tname(g[i],g[0]))} ${g[i+2]}, ${esc(tname(g[j],g[0]))} ${g[j+2]}`};
+  say.innerHTML=`<b>${esc(sgLbl(a,b))}</b><br>${!c?'Never happened: a scorigami waiting':(c.n?`${c.n} game${c.n>1?'s':''} in the seasons shown`:'Not in these seasons')+`<br>First ever: ${gm(c.first)}`+(c.last!==c.first?`<br>Latest: ${gm(c.last)}`:'')+(c.n?`<button>${c.n>1?`See the ${c.n} games`:'See the game'}</button>`:'')}`;
 }
 function drawSgYears(inr){
   const seen=new Set(),by={};for(const x of sgGames()){const k=x.a+'-'+x.b,o=by[x.g[0]]=by[x.g[0]]||{n:0,s:0};if(!seen.has(k)){seen.add(k);if(x.in)o.s++}if(x.in)o.n++}
