@@ -791,7 +791,7 @@ function drawRatSb(){
 }
 function drawRatWin(){
   const d=RT.d,y0=2002,y1=RT.sb[RT.sb.length-1].s;
-  const ser=[['Super Bowl','var(--acc)',RT.sb.filter(x=>x.s>=y0).map(x=>[x.s,x.v])],['AFC title game','var(--c1)',d.conf.AFC.filter(x=>x[0]>=y0)],['Kickoff Game','var(--c2)',d.kick.map(k=>[k[0],k[4]])],['Sunday Night Football','var(--c3)',d.snf.map(s=>[s[0],s[1]])]];
+  const ser=[['Super Bowl','var(--acc)',RT.sb.filter(x=>x.s>=y0).map(x=>[x.s,x.v])],['NFC title game','#7c3aed',d.conf.NFC?d.conf.NFC.filter(x=>x[0]>=y0):[]],['AFC title game','var(--c1)',d.conf.AFC.filter(x=>x[0]>=y0)],['Kickoff Game','var(--c2)',d.kick.map(k=>[k[0],k[4]])],['Sunday Night Football','var(--c3)',d.snf.map(s=>[s[0],s[1]])]];
   const X=y=>60+(y-y0)/(y1-y0)*680,Y=v=>290-v/140*270,labs=[];
   let g='';for(let v=0;v<=140;v+=20)g+=`<line x1="60" x2="760" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="54" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}M</text>`;
   for(let y=y0;y<=y1;y+=4)g+=`<text x="${X(y)}" y="310" text-anchor="middle" font-size="12" fill="var(--mute)">${y}</text>`;
