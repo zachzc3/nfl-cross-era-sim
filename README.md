@@ -42,6 +42,8 @@ Live: https://zachzc3.github.io/nfl-cross-era-sim/
 
 538's own Elo columns and nflverse's betting-line columns are not read: Elo is computed here. Raw downloads live in `raw/` (git-ignored). Pro-Football-Reference is used only to check numbers, never as data.
 
+**Weekly refresh:** `python -I scripts/refresh.py` updates the current season from a fresh clone; the steps are in [REFRESH.md](REFRESH.md). The commands below rebuild everything from the original sources.
+
 ```
 mkdir raw
 curl -L -o raw/nfl_elo.csv "https://web.archive.org/web/20250306125358id_/https://projects.fivethirtyeight.com/nfl-api/nfl_elo.csv"
