@@ -114,7 +114,7 @@ The settings were tuned by random search against 131 check places (`raw/fan_chec
 - **Points rating**: per season, a ridge fit of every team's points scored and allowed, adjusted for opponent and home field, margins capped at 35. Offense and defense are points per game better than an average team that season.
 - **Simulation**: the Elo spread is the Elo gap × 0.044 points (1 point ≈ 22.6 Elo), fitted to all games since 1950; the blend averages it with the points-rating spread. Margins are drawn from a normal curve with the residual spread of real results since 1950 (13.9 points).
 
-**Caveat:** every rating measures a team against its own league that season, so comparing eras assumes the average team stayed equally good. 2026 data runs through games of December 7, 2026.
+**Caveat:** every rating measures a team against its own league that season, so comparing eras assumes the average team stayed equally good. 2026 data runs through games of December 21, 2026.
 
 ## Next steps
 
