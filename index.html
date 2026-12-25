@@ -106,7 +106,8 @@ footer{color:var(--mute);font-size:13px}
 .tid{display:flex;align-items:center;gap:clamp(10px,2vw,16px)}.tm.b .tid{flex-direction:row-reverse}
 .thead{display:flex;align-items:center;gap:14px}.thead .blogo{width:56px;height:56px}
 .coachlk{color:inherit;text-decoration:underline dotted;text-underline-offset:3px}
-#ftFig{position:relative;height:76vh;overflow:hidden;touch-action:none;cursor:grab;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+#ftFig,#ftSvg{touch-action:pan-y}
+#ftFig{position:relative;height:76vh;overflow:hidden;cursor:grab;border:1px solid var(--line);border-radius:8px;background:var(--card)}
 #ftSvg{width:100%;height:100%;display:block}
 .fn rect{fill:var(--card);stroke:var(--line);stroke-width:1}.fn text{fill:var(--ink);font:600 12.5px Barlow}.fn text.y{fill:var(--mute);font:500 11px Barlow}
 .fn{cursor:pointer}.fn:hover rect{stroke:var(--acc);stroke-width:2}
@@ -245,7 +246,7 @@ const DATA_V='20261223a';</script>
 <div class="seg" id="ftZ"><button data-z="-" aria-label="Zoom out">−</button><button data-z="+" aria-label="Zoom in">+</button><button data-z="fit">Whole tree</button></div>
 <div style="flex:2 1 320px"><label for="ftYr">Year: <b id="ftYo">all years</b> <span class="note" id="ftYn" style="margin:0"></span></label><div style="display:flex;gap:8px;align-items:center"><input type="range" id="ftYr" min="1920" max="2026" value="2026" style="flex:1" aria-label="Light up the head coaches of one year"><div class="seg" id="ftYB"><button data-y="play" aria-label="Play through the years">▶ Play</button><button data-y="all" aria-pressed="true">All years</button></div></div></div></div>
 <div id="ftFig"><svg id="ftSvg" role="img" aria-label="Family tree of NFL head coaches, oldest at the top"></svg><div class="tip" id="ftTip" hidden></div></div>
-<p class="note">Each coach hangs under one mentor: the head coach he spent the most seasons with before his own first head job, counting assistant years ten times playing years. Boxes sit at the year of the coach's first NFL (or AFL/AAFC) head job, with the logo of the team he coached longest; colours are the ten largest families. Drag to move, scroll or pinch to zoom, tap a coach to trace his line. Careers are from Wikipedia (CC BY-SA).</p></div>
+<p class="note">Each coach hangs under one mentor: the head coach he spent the most seasons with before his own first head job, counting assistant years ten times playing years. Boxes sit at the year of the coach's first NFL (or AFL/AAFC) head job, with the logo of the team he coached longest; colours are the ten largest families. Drag to move, scroll or pinch to zoom (on a phone, use two fingers to move up and down), tap a coach to trace his line. Careers are from Wikipedia (CC BY-SA).</p></div>
 <div class="card" style="margin-top:20px" id="ftInfo" hidden><h2 id="ftIH" style="margin:0 0 6px"></h2><div id="ftLine" class="clist" style="margin-bottom:12px"></div><h2 style="font-size:22px">His head-coach protégés</h2><div id="ftKids" class="clist"></div></div>
 <div class="card" style="margin-top:20px"><h2 style="margin:0 0 4px">The biggest coaching trees</h2><p class="note" style="margin:0 0 8px">Every head coach with at least one protégé who became a head coach: direct protégés (any link), the whole family below him in the tree, and that family's titles. Tap a row to open his tree.</p><div class="scroll" style="max-height:560px;overflow-y:auto"><table class="click" id="ftBig"></table></div></div>
 </div></main>
@@ -1091,12 +1092,16 @@ function buildTree(){
   FT.W=FT.ncol*COLW+120;FT.H=Y(M.lastSeason)+60;
   // interaction
   let drag=null;const pts=new Map();
+  // Up or down swipes scroll the page, sideways drags move the map, two fingers do both.
+  if(!svg.dataset.two){svg.dataset.two=1;for(const t of ['touchstart','touchmove'])svg.addEventListener(t,e=>{if(e.touches.length>1)e.preventDefault()},{passive:false})}
   svg.onpointerdown=e=>{svg.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY,vb:{...FT.vb},moved:false,pinch:pts.size===2?dist2():0}};
   const dist2=()=>{const v=[...pts.values()];return v.length<2?0:Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])};
-  svg.onpointermove=e=>{if(!drag){ftHover(e);return}pts.set(e.pointerId,[e.clientX,e.clientY]);const r=svg.getBoundingClientRect(),k=FT.vb.w/r.width;
-    if(pts.size===2&&drag.pinch){const d=dist2();if(d>0){ftZoom(drag.pinch/d*drag.vb.w/FT.vb.w,null,true);drag.pinch=d;drag.vb={...FT.vb}}return}
-    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;FT.vb.x=drag.vb.x-dx*k;FT.vb.y=drag.vb.y-dy*k;ftApply()};
-  svg.onpointerup=e=>{pts.delete(e.pointerId);if(drag&&!drag.moved){const g=e.target.closest('.fn');if(g)go('tree/'+ckey(+g.dataset.i))}if(!pts.size)drag=null};
+  svg.onpointermove=e=>{if(!drag){ftHover(e);return}const was=pts.get(e.pointerId)||[e.clientX,e.clientY];pts.set(e.pointerId,[e.clientX,e.clientY]);const r=svg.getBoundingClientRect(),k=FT.vb.w/r.width;
+    if(pts.size===2&&drag.pinch){drag.moved=true;FT.vb.x-=(e.clientX-was[0])/2*k;FT.vb.y-=(e.clientY-was[1])/2*k;ftApply();const d=dist2();if(d>0){ftZoom(drag.pinch/d*drag.vb.w/FT.vb.w,null,true);drag.pinch=d;drag.vb={...FT.vb}}return}
+    if(pts.size>1)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;FT.vb.x=drag.vb.x-dx*k;FT.vb.y=drag.vb.y-dy*k;ftApply()};
+  svg.onpointerup=e=>{pts.delete(e.pointerId);if(drag&&!drag.moved){const g=e.target.closest('.fn');if(g)go('tree/'+ckey(+g.dataset.i))}ftLift()};
+  const ftLift=()=>{if(!pts.size)drag=null;else{const p=[...pts.values()][0];drag={x:p[0],y:p[1],vb:{...FT.vb},moved:true,pinch:0}}};
+  svg.onpointercancel=e=>{if(drag&&pts.size===1){FT.vb.x=drag.vb.x;FT.vb.y=drag.vb.y;ftApply()}pts.delete(e.pointerId);ftLift()};
   svg.onpointerleave=()=>{$('ftTip').hidden=true};
   svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();ftZoom(e.deltaY>0?1.15:1/1.15,[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height])},{passive:false});
   // summary + biggest trees
