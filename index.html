@@ -138,6 +138,7 @@ const DATA_V='20261229a';</script>
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script defer src="/projects.js" data-project="Nf"></script>
+<script src="/live-game.js?v=1"></script>
 </head>
 <body>
 <header class="band" style="padding-bottom:0"><div class="wrap">
@@ -568,6 +569,7 @@ function runSim(){
   $('fTotal').textContent=total.toFixed(1);$('fBlow').textContent=`${pct(blowA/N)} / ${pct(blowB/N)}`;$('fOT').textContent=pct(ot/N);
   $('board').hidden=$('detail').hidden=false;$('status').hidden=true;
   lastSim={margins,a,b,cA,cB};drawHist(lastSim);
+  window.LiveGame&&LiveGame.setup({sport:'football',full:[a.nm,b.nm],years:[a.s,b.s],colors:[cA,cB],exp:[(total+sp)/2,(total-sp)/2].map(v=>Math.max(2,v)),sd:M.sd});
   const rows=[['League',x=>x.lg],['Record',rec],['Playoffs',x=>x.pw+x.pl?`${x.pw}–${x.pl}`:'—'],['Finish',x=>x.res||(x.s===M.lastSeason?'Season under way':'Missed playoffs')],['Points per game',x=>(x.pf/x.g).toFixed(1)],['Allowed per game',x=>(x.pa/x.g).toFixed(1)],['League average',x=>x.mu.toFixed(1)],['Offense',x=>fmt1(x.off)],['Defense',x=>fmt1(x.def)],['Net',x=>fmt1(x.off+x.def)],['Head coach',x=>coachesOf(x.id,x.s).map(i=>CO.c[i][0]).join(', ')||'—'],['Elo at end',x=>Math.round(x.eloEnd)],['Peak Elo',x=>Math.round(x.peak)]];
   $('tape').innerHTML=`<thead><tr><th></th><th>${lg(a.id,a.s)}${a.s} ${esc(a.nm)}</th><th>${lg(b.id,b.s)}${b.s} ${esc(b.nm)}</th></tr></thead><tbody>${rows.map(([k,f])=>`<tr><td>${k}</td><td>${f(a)}</td><td>${f(b)}</td></tr>`).join('')}</tbody>`;
 }

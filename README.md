@@ -132,3 +132,7 @@ Features of the college site still to build for the NFL:
 8. Fanbase: an openly licensed fan survey to calibrate against, if one appears; county Hispanic share before 2000 (NHGIS has 1970–1990).
 
 Not affiliated with the NFL.
+
+## Watch a game
+
+Under the odds, **Watch a game** plays one simulated game snap by snap, with a drive chart, sped up to between 30 seconds and 15 minutes. It uses the same expected scores as the 10,000 games. The player is shared by all the simulators: `live-game.js` in the zachzc3.github.io repository, loaded from `/live-game.js`.
