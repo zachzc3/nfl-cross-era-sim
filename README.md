@@ -135,4 +135,4 @@ Not affiliated with the NFL.
 
 ## Watch a game
 
-Under the odds, **Watch a game** plays one simulated game snap by snap, with a drive chart, sped up to between 30 seconds and 15 minutes. It uses the same expected scores as the 10,000 games. The player is shared by all the simulators: `live-game.js` in the zachzc3.github.io repository, loaded from `/live-game.js`.
+Under the odds, **Watch a game** plays one simulated game snap by snap, with a drive chart, sped up to between 30 seconds and 15 minutes. It uses the same expected scores as the 10,000 games. The field is a drive chart: one arrow per play, colored run, pass, penalty or kick, and any finished drive can be opened the same way. The player is shared by all the simulators: `live-game.js` in the zachzc3.github.io repository, loaded from `/live-game.js`.
